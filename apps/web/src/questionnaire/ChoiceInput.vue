@@ -1,17 +1,38 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, onMounted, onUnmounted, useId, useTemplateRef } from 'vue'
+import { gsap } from 'gsap'
 import { t } from '../i18n/index.ts'
+import { createRevealHooks, pulseElement } from '../motion.ts'
 import { inputLimits, type Answer, type ChoiceQuestion } from '@askflow/contracts'
 
 const { question } = defineProps<{ question: ChoiceQuestion }>()
 const answer = defineModel<Answer>({ required: true })
 const name = useId()
+const choicesRoot = useTemplateRef<HTMLElement>('choicesRoot')
+const reveal = createRevealHooks()
+let ctx: gsap.Context | null = null
+
 const inputType = computed(() => (question.type === 'single' ? 'radio' : 'checkbox'))
 const selected = computed(() =>
   'selectedOptionIds' in answer.value ? answer.value.selectedOptionIds : [],
 )
 
-function select(id: string) {
+function settleChoice(event: Event) {
+  const input = event.currentTarget
+  if (!(input instanceof HTMLElement)) return
+  const label = input.closest<HTMLElement>('.choice')
+  if (!label) return
+  if (ctx) {
+    ctx.add(() => {
+      pulseElement(label, { scale: 0.992, duration: 0.2 })
+    })
+  } else {
+    pulseElement(label, { scale: 0.992, duration: 0.2 })
+  }
+}
+
+function select(id: string, event: Event) {
+  const isSelecting = question.type === 'single' || !selected.value.includes(id)
   const ids =
     question.type === 'single'
       ? [id]
@@ -19,13 +40,15 @@ function select(id: string) {
         ? selected.value.filter((optionId) => optionId !== id)
         : [...selected.value, id]
   answer.value = { selectedOptionIds: ids, note: answer.value.note }
+  if (isSelecting) settleChoice(event)
 }
 
-function toggleCustom() {
-  answer.value =
-    'customAnswer' in answer.value
-      ? { selectedOptionIds: [], note: answer.value.note }
-      : { customAnswer: '', note: answer.value.note }
+function toggleCustom(event: Event) {
+  const openingCustom = !('customAnswer' in answer.value)
+  answer.value = openingCustom
+    ? { customAnswer: '', note: answer.value.note }
+    : { selectedOptionIds: [], note: answer.value.note }
+  if (openingCustom) settleChoice(event)
 }
 
 const customAnswer = computed({
@@ -34,17 +57,26 @@ const customAnswer = computed({
     answer.value = { customAnswer: text, note: answer.value.note }
   },
 })
+
+onMounted(() => {
+  if (choicesRoot.value) ctx = gsap.context(() => {}, choicesRoot.value)
+})
+
+onUnmounted(() => {
+  ctx?.revert()
+  reveal.cleanup()
+})
 </script>
 
 <template>
-  <div class="choices">
+  <div ref="choicesRoot" class="choices">
     <label v-for="option in question.options" :key="option.id" class="choice">
       <input
         :type="inputType"
         :name="name"
         :value="option.id"
         :checked="selected.includes(option.id)"
-        @change="select(option.id)"
+        @change="select(option.id, $event)"
       />
       <span class="choice-body">
         <span class="choice-title">
@@ -62,17 +94,25 @@ const customAnswer = computed({
           :type="inputType"
           :name="name"
           :checked="'customAnswer' in answer"
-          @change="toggleCustom"
+          @change="toggleCustom($event)"
         />
         <span class="choice-body">{{ t.other }}</span>
       </label>
-      <textarea
-        v-if="'customAnswer' in answer"
-        v-model="customAnswer"
-        :placeholder="t.alternativeHint"
-        :aria-label="t.alternative"
-        :maxlength="inputLimits.answer"
-      />
+      <Transition
+        :css="false"
+        @enter="reveal.onEnter"
+        @enter-cancelled="reveal.onCancel"
+        @leave="reveal.onLeave"
+        @leave-cancelled="reveal.onCancel"
+      >
+        <textarea
+          v-if="'customAnswer' in answer"
+          v-model="customAnswer"
+          :placeholder="t.alternativeHint"
+          :aria-label="t.alternative"
+          :maxlength="inputLimits.answer"
+        />
+      </Transition>
     </template>
   </div>
   <p v-if="question.recommendation" class="reason">

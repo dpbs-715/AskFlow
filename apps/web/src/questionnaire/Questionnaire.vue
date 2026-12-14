@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch } from 'vue'
+import { inject, onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 import type { FlowDefinition } from '@askflow/contracts'
+import { animateEntrance, bookTurningKey } from '../motion.ts'
 import { createWorksheet, type SharedSession } from './worksheet.ts'
 import FlowIndex from './FlowIndex.vue'
 import QuestionCard from './QuestionCard.vue'
@@ -11,7 +12,11 @@ const { flow, shared } = defineProps<{
   shared?: SharedSession
 }>()
 const emit = defineEmits<{ edit: [] }>()
+const worksheetRoot = useTemplateRef<HTMLElement>('worksheetRoot')
+const bookTurning = inject(bookTurningKey, null)
 const sections = createWorksheet(flow, shared)
+let entrance: ReturnType<typeof animateEntrance> = null
+
 if (!shared)
   watch(
     () => sections,
@@ -25,14 +30,30 @@ function warnBeforeLeaving(event: BeforeUnloadEvent) {
     event.returnValue = true
   }
 }
-if (shared) {
-  onMounted(() => window.addEventListener('beforeunload', warnBeforeLeaving))
-  onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeLeaving))
-}
+
+onMounted(() => {
+  if (shared) window.addEventListener('beforeunload', warnBeforeLeaving)
+  const underBookTurn = Boolean(
+    bookTurning?.value || worksheetRoot.value?.closest('.book-stage.turning'),
+  )
+  if (!underBookTurn) {
+    entrance = animateEntrance(worksheetRoot.value, '.flow-head, main > section', {
+      y: 12,
+      duration: 0.42,
+      stagger: 0.05,
+      ease: 'power3.out',
+    })
+  }
+})
+
+onUnmounted(() => {
+  entrance?.revert()
+  if (shared) window.removeEventListener('beforeunload', warnBeforeLeaving)
+})
 </script>
 
 <template>
-  <div class="container worksheet">
+  <div ref="worksheetRoot" class="container worksheet">
     <FlowIndex :sections="sections" :shared="!!shared" />
     <main>
       <header class="flow-head">

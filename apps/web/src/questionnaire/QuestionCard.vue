@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import {
   inputLimits,
   type Answer,
@@ -8,11 +8,15 @@ import {
   type Question,
 } from '@askflow/contracts'
 import { t } from '../i18n/index.ts'
+import { createRevealHooks } from '../motion.ts'
 import AnswerSummary from '../shared/AnswerSummary.vue'
 import SaveStatus from '../shared/SaveStatus.vue'
 import type { AnswerSync } from '../shared/answer-sync.ts'
 import ChoiceInput from './ChoiceInput.vue'
 import MarkdownText from './MarkdownText.vue'
+
+const reveal = createRevealHooks()
+onUnmounted(reveal.cleanup)
 
 const { question, number, hasAnswer, sync, readOnly, otherAnswers, confirmation } = defineProps<{
   question: Question
@@ -110,17 +114,33 @@ function flushOnExit(event: FocusEvent) {
         <span v-if="discussing" class="status flagged" role="status">{{ t.discussing }}</span>
         <span v-else-if="!sync && hasAnswer" class="status" role="status">{{ t.answered }}</span>
       </div>
-      <p v-if="discussing && !hasAnswer" class="hint">
-        {{ t.resolveHint }}
-      </p>
-      <textarea
-        v-if="noteOpen"
-        v-model="note"
-        :aria-label="t.note"
-        :placeholder="t.noteHint"
-        :readonly="locked"
-        :maxlength="inputLimits.note"
-      />
+      <Transition
+        :css="false"
+        @enter="reveal.onEnter"
+        @enter-cancelled="reveal.onCancel"
+        @leave="reveal.onLeave"
+        @leave-cancelled="reveal.onCancel"
+      >
+        <p v-if="discussing && !hasAnswer" class="hint">
+          {{ t.resolveHint }}
+        </p>
+      </Transition>
+      <Transition
+        :css="false"
+        @enter="reveal.onEnter"
+        @enter-cancelled="reveal.onCancel"
+        @leave="reveal.onLeave"
+        @leave-cancelled="reveal.onCancel"
+      >
+        <textarea
+          v-if="noteOpen"
+          v-model="note"
+          :aria-label="t.note"
+          :placeholder="t.noteHint"
+          :readonly="locked"
+          :maxlength="inputLimits.note"
+        />
+      </Transition>
       <SaveStatus v-if="sync" :sync="sync" />
     </template>
     <details v-if="otherAnswers.length" open class="replies">

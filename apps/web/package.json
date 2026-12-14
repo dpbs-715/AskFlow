@@ -18,6 +18,7 @@
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@lucide/vue": "^1.91.0",
+    "gsap": "^3.15.1",
     "markdown-it": "^15.0.3",
     "vue": "^3.5.47",
     "zod": "^4.6.7"

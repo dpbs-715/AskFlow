@@ -4,6 +4,8 @@ import { AlertCircle, Moon, Sun, X } from '@lucide/vue'
 import { DefinitionError, parseDefinition, type FlowDefinition } from '@askflow/contracts'
 import { language, t } from './i18n/index.ts'
 import { theme, toggleTheme } from './theme.ts'
+import BookStage from './questionnaire/BookStage.vue'
+import FlowCover from './questionnaire/FlowCover.vue'
 import Questionnaire from './questionnaire/Questionnaire.vue'
 import SharedReview from './shared/SharedReview.vue'
 
@@ -14,6 +16,7 @@ const revision = ref(0)
 const reading = ref(false)
 const error = shallowRef<Error>()
 const dirty = ref(false)
+const coverOpen = ref(false)
 language.value = props.initialFlow?.language ?? 'en'
 watchEffect(() => {
   document.documentElement.lang = language.value
@@ -40,6 +43,7 @@ async function openFile() {
     language.value = next.language
     revision.value++
     dirty.value = false
+    coverOpen.value = false
     window.scrollTo(0, 0)
   } catch (reason) {
     error.value = reason instanceof Error ? reason : new Error('Check the file and try again.')
@@ -81,6 +85,15 @@ async function openFile() {
           hidden
           @change="openFile"
         />
+        <button
+          v-if="flow"
+          class="open-file"
+          type="button"
+          :aria-pressed="coverOpen"
+          @click="coverOpen = !coverOpen"
+        >
+          {{ t.cover }}
+        </button>
         <button
           v-if="flow"
           class="open-file"
@@ -136,7 +149,18 @@ async function openFile() {
       </button>
     </div>
   </header>
-  <Questionnaire v-if="flow" :key="revision" :flow="flow" @edit="dirty = true" />
+  <BookStage v-if="flow" :cover-open="coverOpen">
+    <template #cover>
+      <FlowCover :flow="flow">
+        <button class="start-preview" type="button" @click="coverOpen = false">
+          {{ t.startPreview }}
+        </button>
+      </FlowCover>
+    </template>
+    <template #content>
+      <Questionnaire :key="revision" :flow="flow" @edit="dirty = true" />
+    </template>
+  </BookStage>
   <SharedReview v-else />
 </template>
 
@@ -192,6 +216,24 @@ async function openFile() {
   color: var(--ink);
   border-color: var(--focus-border);
   box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.start-preview {
+  min-height: 2.65rem;
+  padding: 0.6rem 1.35rem;
+  background: var(--action-bg);
+  color: var(--action-ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.start-preview:hover {
+  background: var(--action-hover);
+}
+.start-preview:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 2px var(--focus-ring-offset),
+    0 0 0 4px var(--focus-border);
 }
 .theme-toggle {
   width: 2.15rem;

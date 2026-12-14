@@ -1,15 +1,43 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { gsap } from 'gsap'
 import { Check, ChevronDown, Lock, MessageCircle } from '@lucide/vue'
 import { t } from '../i18n/index.ts'
+import { prefersReducedMotion, pulseElement } from '../motion.ts'
 import type { Entry, Worksheet } from './worksheet.ts'
 
+const MOBILE_QUERY = '(max-width: 54rem)'
+const DESKTOP_QUERY = '(min-width: 54.001rem)'
+const DISCLOSURE_CLEAR_PROPS = 'height,opacity,overflow,transform,display'
+
 const { sections, shared } = defineProps<{ sections: Worksheet; shared: boolean }>()
+const asideRef = useTemplateRef<HTMLElement>('aside')
+const indexRef = useTemplateRef<HTMLElement>('index')
+const progressFillRef = useTemplateRef<HTMLElement>('progressFill')
 const expanded = ref(false)
 const entries = sections.flatMap((section) => section.entries)
 const answered = computed(() => entries.filter((entry) => entry.counted).length)
 const flagged = computed(() => entries.filter((entry) => entry.flagged).length)
 const confirmed = computed(() => entries.filter((entry) => entry.confirmed).length)
+const ratio = computed(() => (entries.length ? answered.value / entries.length : 0))
+const entryStates = computed(() =>
+  entries.map((entry) => ({
+    number: entry.number,
+    status: entry.flagged ? 'discussing' : entry.counted ? 'answered' : 'idle',
+  })),
+)
+
+let ctx: gsap.Context | null = null
+let mm: gsap.MatchMedia | null = null
+let disclosureTween: gsap.core.Tween | null = null
+let progressTween: gsap.core.Tween | null = null
+let disclosureToken = 0
+
+function clearDisclosure(el: HTMLElement) {
+  disclosureTween?.kill()
+  disclosureTween = null
+  gsap.set(el, { clearProps: DISCLOSURE_CLEAR_PROPS })
+}
 
 function questionLabel(entry: Entry) {
   const state = entry.confirmed
@@ -21,10 +49,122 @@ function questionLabel(entry: Entry) {
         : t.value.unanswered
   return `${t.value.question} ${entry.number}: ${entry.question.title} (${state})`
 }
+
+watch(ratio, (next) => {
+  const fill = progressFillRef.value
+  if (!fill) return
+  progressTween?.kill()
+  if (prefersReducedMotion()) {
+    gsap.set(fill, { scaleX: next })
+    return
+  }
+  progressTween = gsap.to(fill, {
+    scaleX: next,
+    duration: 0.36,
+    ease: 'power3.out',
+    overwrite: 'auto',
+  })
+})
+
+watch(entryStates, (next, prev) => {
+  const root = asideRef.value
+  if (!root || prefersReducedMotion()) return
+  for (let i = 0; i < next.length; i++) {
+    const current = next[i]
+    const before = prev?.[i]
+    if (!current || !before || current.status === before.status || current.status === 'idle') {
+      continue
+    }
+    const tile = root.querySelector<HTMLElement>(`a[href="#question-${current.number}"]`)
+    if (!tile) continue
+    if (ctx) {
+      ctx.add(() => {
+        pulseElement(tile, { scale: 0.93, duration: 0.24 })
+      })
+    } else {
+      pulseElement(tile, { scale: 0.93, duration: 0.24 })
+    }
+  }
+})
+
+watch(expanded, async (open) => {
+  const token = ++disclosureToken
+  const el = indexRef.value
+  if (!el) return
+
+  const isMobile = typeof window !== 'undefined' && window.matchMedia(MOBILE_QUERY).matches
+  if (!isMobile || prefersReducedMotion()) {
+    clearDisclosure(el)
+    return
+  }
+
+  if (open) {
+    disclosureTween?.kill()
+    await nextTick()
+    if (token !== disclosureToken || !expanded.value || !indexRef.value) return
+    gsap.set(el, { clearProps: DISCLOSURE_CLEAR_PROPS })
+    const targetHeight = el.offsetHeight
+    disclosureTween = gsap.fromTo(
+      el,
+      { height: 0, opacity: 0, y: -4, overflow: 'hidden' },
+      {
+        height: targetHeight,
+        opacity: 1,
+        y: 0,
+        duration: 0.24,
+        ease: 'power3.out',
+        clearProps: DISCLOSURE_CLEAR_PROPS,
+        onComplete: () => {
+          disclosureTween = null
+        },
+      },
+    )
+    return
+  }
+
+  disclosureTween?.kill()
+  const currentHeight = el.offsetHeight
+  if (currentHeight <= 0) {
+    clearDisclosure(el)
+    return
+  }
+  disclosureTween = gsap.fromTo(
+    el,
+    { display: 'block', height: currentHeight, opacity: 1, y: 0, overflow: 'hidden' },
+    {
+      height: 0,
+      opacity: 0,
+      y: -4,
+      duration: 0.18,
+      ease: 'power2.out',
+      onComplete: () => {
+        disclosureTween = null
+        if (indexRef.value) gsap.set(indexRef.value, { clearProps: DISCLOSURE_CLEAR_PROPS })
+      },
+    },
+  )
+})
+
+onMounted(() => {
+  if (asideRef.value) ctx = gsap.context(() => {}, asideRef.value)
+  if (progressFillRef.value) gsap.set(progressFillRef.value, { scaleX: ratio.value })
+  mm = gsap.matchMedia()
+  mm.add(DESKTOP_QUERY, () => {
+    if (indexRef.value) clearDisclosure(indexRef.value)
+  })
+})
+
+onUnmounted(() => {
+  disclosureToken++
+  disclosureTween?.kill()
+  progressTween?.kill()
+  ctx?.revert()
+  mm?.revert()
+})
 </script>
 
 <template>
-  <aside @keydown.esc="expanded = false">
+  <aside ref="aside" @keydown.esc="expanded = false">
     <button
       class="toggle"
       type="button"
@@ -36,7 +176,7 @@ function questionLabel(entry: Entry) {
       <ChevronDown :size="14" class="chevron" />
       <span class="toggle-count">{{ answered }} / {{ entries.length }}</span>
     </button>
-    <div id="index" :class="{ expanded }">
+    <div id="index" ref="index" :class="{ expanded }">
       <div class="progress" aria-live="polite">
         <div class="pair">
           <span class="ratio"
@@ -47,7 +187,10 @@ function questionLabel(entry: Entry) {
             >{{ confirmed }} {{ t.confirmed }}</span
           >
         </div>
-        <progress :max="entries.length" :value="answered" :aria-label="t.questionsAnswered" />
+        <div class="progress-track">
+          <progress :max="entries.length" :value="answered" :aria-label="t.questionsAnswered" />
+          <span ref="progressFill" class="progress-fill" aria-hidden="true" />
+        </div>
       </div>
       <nav :aria-label="t.sections">
         <div v-for="(section, index) in sections" :key="section.id" class="group">
@@ -122,23 +265,39 @@ aside {
 .confirm-count {
   color: var(--muted);
 }
-progress {
-  appearance: none;
-  background: var(--line);
-  display: block;
+.progress-track {
+  position: relative;
   width: 100%;
   height: 2px;
-  border: 0;
-  margin: 0.7rem 0 1.75rem;
-}
-progress::-webkit-progress-bar {
   background: var(--line);
+  margin: 0.7rem 0 1.75rem;
+  overflow: hidden;
 }
-progress::-webkit-progress-value {
-  background: var(--accent);
+progress {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  background: transparent;
 }
+progress::-webkit-progress-bar,
+progress::-webkit-progress-value,
 progress::-moz-progress-bar {
+  background: transparent;
+}
+.progress-fill {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
   background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
 }
 .group + .group {
   margin-top: 1.75rem;

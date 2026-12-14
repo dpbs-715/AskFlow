@@ -67,3 +67,9 @@ Three self-hosted Latin faces paired with native CJK fallbacks:
 ## Layout & Restraint
 
 Questions sit directly on the page background separated by 1px horizontal hairlines—no nested card boxes or drop shadows. The left sidebar stays minimal with a 2px progress hairline and sharp-cornered (`0px`) numbered index tiles; at `54rem` and below it collapses into a sticky disclosure bar. Omit self-evident descriptive copy while preserving all user-authored question content, comparison tables, accessibility labels, and status feedback.
+
+## Cover Folio & Motion
+
+Unjoined guests visiting an open shared review arrive on a centered editorial cover folio (`FlowCover.vue`) displaying the questionnaire title, Markdown overview, section/question counts, nickname join form, and a secondary **View only** entry. Local preview provides an optional **Cover** toggle in the header so authors can inspect the same cover experience.
+
+Entering the worksheet from the cover runs a GSAP 3D book page-turn timeline (`BookStage.vue` / `motion.ts`) hinged on the left spine with dynamic crease shading, then clears all inline transform and perspective properties so sticky positioning remains intact. Supporting micro-interactions (editorial entrances, smooth note/alternative disclosures, mobile index drawer, GPU progress bar fill, and subtle selection settles) are driven by GSAP with scoped `gsap.context()` cleanup and full `prefers-reduced-motion` compliance.
