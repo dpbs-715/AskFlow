@@ -116,24 +116,28 @@ onUnmounted(() => {
       />
       <span class="choice-main">
         <span class="choice-body">
-          <span class="choice-title">
-            {{ option.label }}
-            <span
-              v-if="question.recommendation?.optionIds.includes(option.id)"
-              class="recommended"
-              >{{ t.recommended }}</span
-            >
-          </span>
+          <span class="choice-title">{{ option.label }}</span>
           <small v-if="option.description">{{ option.description }}</small>
         </span>
         <span
-          v-if="hasStats && bucketFor(option.id).count > 0"
-          class="choice-stat"
-          :title="statTitle(bucketFor(option.id))"
+          v-if="
+            question.recommendation?.optionIds.includes(option.id) ||
+            (hasStats && bucketFor(option.id).count > 0)
+          "
+          class="choice-meta"
         >
-          <span v-if="hasDiscussing(bucketFor(option.id))" class="stat-dot" aria-hidden="true" />
-          <span class="stat-names">{{ formatNames(bucketFor(option.id)) }}</span>
-          <span class="stat-count">{{ formatCount(bucketFor(option.id)) }}</span>
+          <span v-if="question.recommendation?.optionIds.includes(option.id)" class="recommended">
+            <span class="rec-dot" aria-hidden="true" />{{ t.recommended }}
+          </span>
+          <span
+            v-if="hasStats && bucketFor(option.id).count > 0"
+            class="choice-stat"
+            :title="statTitle(bucketFor(option.id))"
+          >
+            <span v-if="hasDiscussing(bucketFor(option.id))" class="stat-dot" aria-hidden="true" />
+            <span class="stat-names">{{ formatNames(bucketFor(option.id)) }}</span>
+            <span class="stat-count">{{ formatCount(bucketFor(option.id)) }}</span>
+          </span>
         </span>
       </span>
     </label>
@@ -310,16 +314,18 @@ onUnmounted(() => {
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.45rem 1rem;
+  gap: 0.45rem 1.15rem;
 }
 .choice-body {
-  flex: 1;
+  flex: 1 1 17rem;
   min-width: 0;
 }
 .choice-title {
   display: block;
+  text-wrap: pretty;
 }
 .choice small {
   display: block;
@@ -328,6 +334,13 @@ onUnmounted(() => {
   color: var(--muted);
   margin-top: 0.25rem;
   line-height: 1.55;
+}
+.choice-meta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  white-space: nowrap;
 }
 .choice-stat {
   flex-shrink: 0;
@@ -366,17 +379,25 @@ onUnmounted(() => {
   letter-spacing: 0.03em;
 }
 .recommended {
-  display: inline-block;
-  vertical-align: middle;
-  margin-left: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-family: var(--font-detail);
   color: var(--recommend);
   background: var(--recommend-wash);
-  border: 1px solid var(--recommend-line);
-  padding: 0.05rem 0.4rem;
-  font-size: 0.68rem;
-  font-weight: 400;
+  padding: 0.1rem 0.48rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.45;
   letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.rec-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--recommend);
+  flex-shrink: 0;
 }
 .reason {
   color: var(--muted);
@@ -398,11 +419,16 @@ onUnmounted(() => {
     align-items: flex-start;
     gap: 0.45rem;
   }
+  .choice-body {
+    flex: 0 1 auto;
+    width: 100%;
+  }
+  .choice-meta {
+    flex-wrap: wrap;
+    gap: 0.4rem 0.65rem;
+  }
   .stat-names {
     max-width: 13rem;
-  }
-  .recommended {
-    margin: 0.2rem 0.25rem 0.1rem 0;
   }
 }
 </style>
