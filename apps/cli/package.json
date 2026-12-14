@@ -1,0 +1,10 @@
+{
+  "name": "@askflow/cli",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@askflow/client": "workspace:*",
+    "@askflow/contracts": "workspace:*",
+    "@askflow/web": "workspace:*"
+  }
+}

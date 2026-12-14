@@ -1,0 +1,12 @@
+{
+  "name": "@askflow/client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./admin": "./src/admin.ts",
+    "./public": "./src/public.ts"
+  },
+  "dependencies": {
+    "@askflow/contracts": "workspace:*"
+  }
+}

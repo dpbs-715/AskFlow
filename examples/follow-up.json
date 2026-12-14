@@ -1,0 +1,12 @@
+{
+  "sectionId": "receiving",
+  "questions": [
+    {
+      "id": "invoice-owner",
+      "type": "text",
+      "title": "Who checks the invoice when a separate line is added?",
+      "description": "Name the team that should check the receipt before payment.",
+      "allowNote": true
+    }
+  ]
+}

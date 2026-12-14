@@ -1,0 +1,11 @@
+{
+  "name": "@askflow/server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@askflow/contracts": "workspace:*",
+    "@askflow/web": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.26"
+  }
+}

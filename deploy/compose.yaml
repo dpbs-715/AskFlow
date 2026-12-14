@@ -1,0 +1,36 @@
+name: askflow
+services:
+  app:
+    image: ${ASKFLOW_IMAGE:?Set ASKFLOW_IMAGE to the verified release image}
+    pull_policy: never
+    restart: unless-stopped
+    env_file: /etc/askflow/askflow.env
+    ports:
+      - '127.0.0.1:${ASKFLOW_BIND_PORT:-3187}:3000'
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+volumes:
+  data:
+    name: askflow-data

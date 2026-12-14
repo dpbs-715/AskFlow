@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "title": "Purchase & processing review",
+  "description": "Review how we receive materials and record outsourced processing. Answer the questions you know and flag anything that needs discussion.",
+  "sections": [
+    {
+      "id": "receiving",
+      "title": "Receiving materials",
+      "questions": [
+        {
+          "id": "extra-delivery",
+          "title": "How should we record the extra delivery?",
+          "type": "single",
+          "description": "The original order for **100 tonnes of asphalt** has been filled. The supplier has delivered another **10 tonnes of additives**.",
+          "required": true,
+          "priority": "high",
+          "allowNote": true,
+          "allowCustomAnswer": true,
+          "options": [
+            {
+              "id": "combined",
+              "label": "Add it to the original order",
+              "description": "The order will show 110 tonnes received."
+            },
+            {
+              "id": "separate",
+              "label": "Track the additives separately",
+              "description": "Keep the original receipt at 100 tonnes and record the additives on a separate line."
+            },
+            {
+              "id": "new-order",
+              "label": "Create a new purchase order",
+              "description": "Receive the 10 tonnes against a new order."
+            }
+          ],
+          "recommendation": {
+            "optionIds": ["separate"],
+            "reason": "A separate line preserves the original quantity for invoicing without a second order."
+          }
+        },
+        {
+          "id": "storage",
+          "title": "Where do we store additives?",
+          "description": "Select every location that applies. Add a note if storage varies by material.",
+          "type": "multiple",
+          "required": true,
+          "options": [
+            { "id": "tank", "label": "Dedicated tank" },
+            { "id": "virtual", "label": "Virtual tank" },
+            { "id": "warehouse", "label": "Warehouse shelves or drums" }
+          ],
+          "allowCustomAnswer": true,
+          "allowNote": true
+        },
+        {
+          "id": "ownership",
+          "title": "Who owns the additives?",
+          "type": "text",
+          "description": "Name the owner and the contract that applies.",
+          "required": true,
+          "allowNote": true
+        }
+      ]
+    },
+    {
+      "id": "processing",
+      "title": "Outsourced processing",
+      "questions": [
+        {
+          "id": "usage",
+          "title": "When do we know the actual quantities used?",
+          "description": "The batch totals match, but the mix changed.\n\n| Material | Planned | Actual |\n| --- | ---: | ---: |\n| Asphalt | 90 t | 88 t |\n| Additives | 10 t | 12 t |",
+          "type": "single",
+          "required": true,
+          "options": [
+            { "id": "dispatch", "label": "At dispatch" },
+            { "id": "acceptance", "label": "When processing is accepted" },
+            { "id": "staged", "label": "Estimate at dispatch and finalize at acceptance" }
+          ],
+          "allowNote": true
+        },
+        {
+          "id": "loss",
+          "title": "Can a 100-tonne shipment consume 101 tonnes of material?",
+          "type": "single",
+          "priority": "high",
+          "options": [
+            { "id": "exact", "label": "No, quantities must match" },
+            { "id": "tolerance", "label": "Only within an agreed tolerance" },
+            { "id": "actual", "label": "Yes, record the actual difference" }
+          ],
+          "allowNote": true
+        },
+        {
+          "id": "inventory",
+          "title": "What happens to the finished product?",
+          "type": "single",
+          "options": [
+            { "id": "direct", "label": "Ship directly to the customer" },
+            { "id": "stock", "label": "Store it before shipping" },
+            { "id": "both", "label": "Both, depending on the order" }
+          ]
+        }
+      ]
+    }
+  ]
+}

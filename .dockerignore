@@ -1,0 +1,19 @@
+# Keep credentials, private reviews, databases, and test fixtures out of the build context.
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!apps/*/package.json
+!apps/web/tsconfig.json
+!apps/web/vite.config.ts
+!apps/web/index.html
+!apps/web/src/**
+!apps/server/src/**
+!packages/*/package.json
+!packages/*/src/**
+!examples/purchase-review.json
+**/*.test.ts
+**/.env*
+**/*.sqlite*
+**/node_modules

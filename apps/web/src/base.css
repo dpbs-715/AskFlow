@@ -1,0 +1,124 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --ink: #17233c;
+  --body: #384964;
+  --muted: #596a84;
+  --paper: #fff;
+  --canvas: #f3f6fb;
+  --line: #dce3ee;
+  --control-line: #c9d4e4;
+  --field-line: #aebdd4;
+  --blue: #3058cd;
+  --blue-dark: #2243a1;
+  --blue-wash: #eaf0ff;
+  --amber: #92500a;
+  --amber-wash: #fff3da;
+  --recommendation: #176455;
+  --recommendation-wash: #e0f5ed;
+  --error: #ac303c;
+  --radius-field: 0.55rem;
+  --radius-badge: 0.3rem;
+  --header-height: 4.25rem;
+  --sticky-offset: calc(var(--header-height) + 1.5rem);
+  color: var(--ink);
+  background: var(--canvas);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  accent-color: var(--blue);
+  caret-color: var(--blue);
+  scrollbar-color: #b6c3dc transparent;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+::selection {
+  color: var(--blue-dark);
+  background: var(--blue-wash);
+}
+h1,
+h2,
+h3 {
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+svg {
+  flex-shrink: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+textarea {
+  width: 100%;
+  min-height: 5.75rem;
+  resize: vertical;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-field);
+  display: block;
+  background: var(--paper);
+}
+textarea::placeholder {
+  color: var(--muted);
+}
+.container {
+  width: min(68rem, 100% - 5rem);
+  margin-inline: auto;
+}
+[id^='section-'],
+[id^='question-'] {
+  scroll-margin-top: var(--sticky-offset);
+}
+@media (max-width: 54rem) {
+  :root {
+    --header-height: 3.75rem;
+    --sticky-offset: calc(var(--header-height) + 4.35rem);
+  }
+  .container {
+    width: min(45rem, 100% - 2rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  a,
+  label {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+}

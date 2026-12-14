@@ -1,0 +1,24 @@
+# Local design notes and examples
+/docs/
+
+# Serena workspace and machine-specific MCP launch settings
+/.serena/
+/.pi/mcp.json
+/.codex/config.toml
+/.agents/mcp_config.json
+
+# Local environment and build output
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+*.sqlite
+*.sqlite-*
+playwright-report/
+test-results/
+
+# Local design review artifacts
+.impeccable/
