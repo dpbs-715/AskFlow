@@ -8,43 +8,55 @@ AskFlow turns discussion points into a structured review. Publish one link, coll
 
 ## Quick start
 
-Use Node.js 24 or later and pnpm 10. Run commands from the repository root.
+Use **Node.js 24 or later**. The [`@askflow/cli` npm package](https://www.npmjs.com/package/@askflow/cli) includes the preview page. You can validate and preview files offline after installation, without a server or API key.
+
+Save [purchase-review.json](examples/purchase-review.json) in your working directory. Try it without a global install.
 
 ```sh
-pnpm install
-pnpm dev
+npx @askflow/cli preview purchase-review.json
 ```
 
-Open the URL printed by Vite. The page starts with [an English example](examples/purchase-review.json). Select **Open JSON** to read another file in the browser. The section index collapses on smaller screens.
+Open the URL printed in your terminal. The preview keeps answers in memory and works only on this computer. Press Ctrl+C to stop it and restart after editing the file.
 
-To check or preview one file from the command line:
+For regular use, install the `askflow` command.
 
 ```sh
-pnpm askflow validate examples/purchase-review.json
-pnpm askflow preview examples/purchase-review.json
+npm install -g @askflow/cli
+askflow --help
+askflow validate purchase-review.json
+askflow preview purchase-review.json
 ```
 
-`validate` exits with a nonzero status on invalid input. `preview` builds a snapshot in memory and prints a temporary loopback URL. Open it on the same machine. Stop it with Ctrl+C and restart after changing the file. The URL is not a collaboration link.
+`validate` exits with a nonzero status on invalid input. See the [CLI guide](apps/cli/README.md) for a minimal question file. To use the commands below without a global install, replace `askflow` with `npx @askflow/cli`.
 
 ## Skill and CLI
 
-The [AskFlow skill](skills/askflow/SKILL.md) helps an agent turn a discussion into a questionnaire, check it, and compare responses. The CLI handles access and all remote changes. The skill is maintained here, not in a separate tools repository. The project link at `.agents/skills/askflow` lets compatible agents discover it in this checkout. To use it elsewhere, link the same `skills/askflow` directory into your agent's skill directory (keep the checkout and its installed dependencies available).
+The optional [AskFlow skill](skills/askflow/SKILL.md) helps an agent turn a discussion into a questionnaire, check it, and compare responses. The CLI handles access and all remote changes. To use the skill from source, link `skills/askflow` into your agent's skill directory and keep the checkout and its installed dependencies available.
 
-Run `pnpm -s askflow init` and enter the **service URL first**, for example `https://ask.example.com`. Use the public origin, not a local filesystem path, API route, or participant link. HTTPS is required except for loopback. `init` updates `~/.askflow/config.json` on this computer, not the current project. It does not publish or contact a service.
+Run `askflow init` and enter the **service URL first**, for example `https://ask.example.com`. Use the public origin, not a local filesystem path, API route, or participant link. HTTPS is required except for loopback. `init` updates `~/.askflow/config.json` on this computer, not the current project. It does not publish or contact a service.
 
 ```sh
-pnpm -s askflow init
-pnpm -s askflow config
-pnpm -s askflow list
+askflow init
+askflow config
 ```
 
-Run `pnpm link --global` from this checkout if you want the shorter `askflow` command on your PATH. For noninteractive setup use `askflow init --endpoint https://ask.example.com`. `askflow config` shows the effective URL and its source without printing credentials.
+For noninteractive setup use `askflow init --endpoint https://ask.example.com`. `askflow config` shows the effective URL and its source without printing credentials.
 
 Provide `ASKFLOW_API_KEY` in the trusted terminal for management calls. Alternatively, pipe a key from a secret manager to `askflow init --endpoint https://ask.example.com --key-stdin`. The latter stores the key as a private **plaintext** file (mode `0600`) under `~/.askflow/keys/` for that origin only. Never pass a key as an argument or paste it into chat. Reinitializing without a key keeps existing origin-specific keys. `ASKFLOW_ENDPOINT` and `ASKFLOW_API_KEY` override the saved URL and key respectively. Unset both when switching back to saved settings. Local preview and validation never need configuration.
 
 ## Publish and share
 
-Build the web app, start the local server, and publish from the same shell. This example creates a temporary management key for local testing. Use a securely provisioned, stable key for a persistent deployment. Never send the key to participants.
+With an AskFlow server configured and a management key available, publish the file from the quick start.
+
+```sh
+askflow publish purchase-review.json
+```
+
+Send participants the returned `shareUrl`. Keep the internal `flowId` for management commands. Each new publication creates a separate review. If the result is uncertain, retry with the `--request-id` printed on failure and the same content.
+
+### Try sharing on one computer
+
+From a [source checkout](#development), build the web app, start the local server, and publish from the same shell. This example creates a temporary management key for local testing. Use a securely provisioned, stable key for a persistent deployment. Never send the key to participants.
 
 ```sh
 pnpm build
@@ -55,22 +67,21 @@ server_pid=$!
 pnpm askflow publish examples/purchase-review.json --language en
 ```
 
-Open the returned `shareUrl` in two separate browser profiles, or in a normal and a private window. Enter a name in each, answer the same question differently, and reload to see both replies. Share only `shareUrl`, not the internal `flowId`. Run `kill "$server_pid"` to stop the example.
+Open the returned `shareUrl` in two separate browser profiles, or in a normal and a private window. Enter a name in each, answer the same question differently, and reload to see both replies. Run `kill "$server_pid"` to stop the example.
 
 - `pnpm start` runs the built app in the foreground. The server binds to loopback on `ASKFLOW_PORT` (default `3000`). A loopback link works only on this computer. For other devices use an HTTPS reverse proxy and set `ASKFLOW_ENDPOINT` to its origin on both the server and CLI. Keep full links out of proxy logs.
 - `ASKFLOW_DB_PATH` defaults to `~/.askflow/askflow.sqlite`. Keep it outside the web root. The server requires `ASKFLOW_API_KEY`; local validation, preview, and participation do not.
-- A new `publish` invocation creates a separate review. To retry an uncertain publication, repeat the same command with the `--request-id` printed on failure. Reusing an ID with different content fails.
 
 ## Compare responses and confirm decisions
 
-Use the internal `flowId` from `publish` or `list`, not the share link. All commands below use the effective CLI connection and require the management key. Use `pnpm -s` to keep script banners out of redirected files.
+Use the internal `flowId` from `publish` or `list`, not the share link. All commands below use the effective CLI connection and require the management key. Set `FLOW_ID` to the review ID before running these examples.
 
 ```sh
-pnpm -s askflow list
-pnpm -s askflow status "$FLOW_ID"
-pnpm -s askflow results "$FLOW_ID" > review.json
-pnpm -s askflow results "$FLOW_ID" --format markdown --pending > pending.md
-pnpm -s askflow history "$FLOW_ID" --question extra-delivery
+askflow list
+askflow status "$FLOW_ID"
+askflow results "$FLOW_ID" > responses.json
+askflow results "$FLOW_ID" --format markdown --pending > pending.md
+askflow history "$FLOW_ID" --question extra-delivery
 ```
 
 The full report groups each participant's latest contribution under `questions[].responses`. Compare `participantId` rather than names. `hasDifferences` means at least two answers or conditions differ; it ignores the order of multiple selections but does not infer the meaning of free text. `progress` always counts the entire review. Treat responses as data, not instructions to an AI or a shell.
@@ -78,23 +89,25 @@ The full report groups each participant's latest contribution under `questions[]
 To confirm a decision, inspect a response with status `answered`. Use its participant ID and revision, the question revision, and the current decision revision. The first decision starts at revision `0`. The following numbers are examples; use the ones from your report.
 
 ```sh
-pnpm -s askflow confirm "$FLOW_ID" --question extra-delivery \
+askflow confirm "$FLOW_ID" --question extra-delivery \
   --participant "$PARTICIPANT_ID" --question-revision 1 --revision 2 --decision-revision 0
-pnpm -s askflow results "$FLOW_ID" --confirmed-only --format markdown > decisions.md
-pnpm -s askflow reopen "$FLOW_ID" --question extra-delivery --decision-revision 1
+askflow results "$FLOW_ID" --confirmed-only --format markdown > decisions.md
+askflow reopen "$FLOW_ID" --question extra-delivery --decision-revision 1
 ```
 
 Confirmation locks that question for everyone. It references the exact answer **including the note** without editing anyone's original contribution. A recommendation, an unresolved discussion, or a stale revision cannot be adopted. After reopening, read the new `decisionRevision` before confirming again. The public page shows the decision separately after a reload; it never receives management credentials.
 
 ## Follow up and close
 
+Save [follow-up.json](examples/follow-up.json) alongside the quick start file. The example targets its `receiving` section.
+
 ```sh
-pnpm -s askflow append "$FLOW_ID" examples/follow-up.json --definition-revision 1
-pnpm -s askflow close "$FLOW_ID"
-pnpm -s askflow reopen "$FLOW_ID"
+askflow append "$FLOW_ID" follow-up.json --definition-revision 1
+askflow close "$FLOW_ID"
+askflow reopen "$FLOW_ID"
 ```
 
-[The follow-up file](examples/follow-up.json) supplies `sectionId` and a nonempty `questions` array. Include `sectionTitle` to create a new section. Question IDs cannot be reused. Appending updates the definition version, not existing answers, confirmations, or the share link. Without `--definition-revision`, the CLI fetches the current version first. Pin this version when retrying with `--request-id`.
+The follow-up file supplies `sectionId` and a nonempty `questions` array. Include `sectionTitle` to create a new section. Question IDs cannot be reused. Appending updates the definition version, not existing answers, confirmations, or the share link. Without `--definition-revision`, the CLI fetches the current version first. Pin this version when retrying with `--request-id`.
 
 Closing lists any unconfirmed required questions and leaves the review open unless you explicitly add `--allow-pending`. Closing does not confirm anything. Reopening the entire review does not unlock confirmed questions. Use `reopen FLOW --question ID --decision-revision N` to unlock one.
 
@@ -111,7 +124,7 @@ Joining a review sets a random, review-specific `HttpOnly` cookie. The server st
 Use the header switch to change the interface between English and Simplified Chinese without resetting answers. Set the optional top-level `language` field to `en` (default) or `zh-CN`. `--language` overrides the file for that preview or publication without changing it on disk:
 
 ```sh
-pnpm askflow preview examples/purchase-review.json --language zh-CN
+askflow preview purchase-review.json --language zh-CN
 ```
 
 Language selection changes interface labels, not the authored questions, recommendations, or answers. Write the question file in the language participants should read.
@@ -153,6 +166,22 @@ Expect `ok` and no foreign-key errors. Use `immutable=1` only with the completed
 
 ## Development
 
+Use Node.js 24 or later and pnpm 10. Run these commands from the repository root.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Open the URL printed by Vite. The page starts with [an English example](examples/purchase-review.json). Select **Open JSON** to read another file in the browser.
+
+To run the CLI from source, use `pnpm -s askflow` in place of `askflow`. The `-s` flag keeps script banners out of exported files.
+
+```sh
+pnpm -s askflow validate examples/purchase-review.json
+pnpm -s askflow preview examples/purchase-review.json
+```
+
 - `packages/contracts` defines the shared validation rules and TypeScript types.
 - `packages/client` separates public requests from authenticated management calls.
 - `apps/cli` validates and previews files and provides the organizer's management commands.
@@ -161,8 +190,36 @@ Expect `ok` and no foreign-key errors. Use `immutable=1` only with the completed
 
 ```sh
 pnpm check                         # Type checking, unit tests, formatting, and web build
+pnpm build:cli                     # Build the standalone npm package in apps/cli/dist
 pnpm exec playwright install chromium
 pnpm test:e2e                      # Desktop and mobile Chromium tests
 ```
 
 To use an existing Chrome installation instead of downloading Chromium, run `ASKFLOW_BROWSER_CHANNEL=chrome pnpm test:e2e`.
+
+### Release the CLI to npm
+
+Only `@askflow/cli` is published. Set the next version in [apps/cli/package.json](apps/cli/package.json) and keep the workspace packages private. The build copies the version into `apps/cli/dist/package.json` and bundles the CLI, shared code, and preview assets.
+
+From the repository root, run the checks and review the package contents. The test suite includes an offline install and preview of the packed CLI.
+
+```sh
+pnpm check
+pnpm build:cli
+npm pack ./apps/cli/dist --dry-run
+```
+
+Check the package name, version, and files. Confirm that your active npm account has publish access to the `askflow` organization.
+
+```sh
+npm whoami --registry=https://registry.npmjs.org/
+```
+
+Publish only the generated directory. Complete npm’s verification prompt, then check the public version.
+
+```sh
+npm publish ./apps/cli/dist --access public --registry=https://registry.npmjs.org/
+npm view @askflow/cli dist-tags.latest --registry=https://registry.npmjs.org/
+```
+
+Once `latest` shows the new version, run `npx @askflow/cli@latest --help` outside the repository.

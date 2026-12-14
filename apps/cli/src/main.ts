@@ -5,7 +5,7 @@ import { languageSchema, parseDefinition } from '@askflow/contracts'
 import { activeEndpoint, initialize } from './config.ts'
 import { manage } from './management.ts'
 
-const usage = `Usage: pnpm askflow <command> [arguments] [options]
+const usage = `Usage: askflow <command> [arguments] [options]
 
 Local commands:
   init [--endpoint URL] [--key-stdin]  Save a service URL; --key-stdin requires --endpoint.

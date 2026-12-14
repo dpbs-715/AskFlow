@@ -8,41 +8,49 @@ AskFlow 把讨论中需要决定的问题整理成一份可分享的确认单。
 
 ## 快速开始
 
-需要 Node.js 24 或更高版本和 pnpm 10。请在仓库根目录执行以下命令。
+### [@askflow/cli](https://www.npmjs.com/package/@askflow/cli) · Node.js ≥ 24
+
+[英文示例问卷](examples/purchase-review.json) → `purchase-review.json` · [CLI README](apps/cli/README.md)
+
+**npx**
 
 ```sh
-pnpm install
-pnpm dev
+npx @askflow/cli preview purchase-review.json --language zh-CN
 ```
 
-打开 Vite 在终端中显示的网址。页面默认加载[英文示例问卷](examples/purchase-review.json)。点击 **Open JSON（打开 JSON）** 可在浏览器中读取其他问卷文件。小屏幕上，分组目录会自动折叠。
-
-也可以在命令行中校验或预览指定文件：
+**npm install -g**
 
 ```sh
-pnpm askflow validate examples/purchase-review.json
-pnpm askflow preview examples/purchase-review.json
+npm install -g @askflow/cli
+askflow --help
+askflow validate purchase-review.json
+askflow preview purchase-review.json --language zh-CN
 ```
 
-如果文件有误，`validate` 会以非零状态码退出。`preview` 在内存中生成问卷快照，并输出一个仅限本机访问的临时网址。修改文件后，按 Ctrl+C 停止预览，再重新运行命令。这个网址不能作为分享链接发给参与者。
+本地预览和校验不需要配置服务。如果文件有误，`validate` 会以非零状态码退出。`preview` 在内存中生成问卷快照，并输出一个仅限本机访问的临时网址。修改文件后，按 Ctrl+C 停止预览，再重新运行命令。这个网址不能作为分享链接发给参与者。
 
 ## Skill 与 CLI
 
-[AskFlow Skill](skills/askflow/SKILL.md) 帮助 AI 助手从讨论中整理问卷、检查题目和对比回答。命令行工具（CLI）负责连接服务和执行所有远程操作。Skill 与 CLI 在本仓库一起维护。兼容的 AI 助手可通过 `.agents/skills/askflow` 发现项目内的 Skill。如果要在其他项目中使用，请将同一个 `skills/askflow` 目录链接到助手的技能目录，并保留本仓库及已安装的依赖。
+[AskFlow Skill](skills/askflow/SKILL.md) 帮助 AI 助手从讨论中整理问卷、检查题目和对比回答。命令行工具（CLI）负责连接服务和执行所有远程操作。如果要使用 Skill，请将 `skills/askflow` 目录链接到助手的技能目录，并保留本仓库及已安装的依赖。
 
-运行 `pnpm -s askflow init`，首先输入**服务地址**，例如 `https://ask.example.com`。请填写服务对外提供的根地址，而不是服务器上的文件路径、API 路径或参与者的分享链接。除本机回环地址外，必须使用 HTTPS。`init` 只更新当前用户的 `~/.askflow/config.json`，不改动当前项目，也不会连接服务或发布问卷。
+运行 `askflow init`，首先输入**服务地址**，例如 `https://ask.example.com`。请填写服务对外提供的根地址，而不是服务器上的文件路径、API 路径或参与者的分享链接。除本机回环地址外，必须使用 HTTPS。`init` 只更新当前用户的 `~/.askflow/config.json`，不改动当前项目，也不会连接服务或发布问卷。
 
 ```sh
-pnpm -s askflow init
-pnpm -s askflow config
-pnpm -s askflow list
+askflow init
+askflow config
 ```
 
-如果希望直接使用 `askflow` 命令，可在本仓库运行 `pnpm link --global`，并确保全局命令目录已加入 `PATH`。非交互式初始化可用 `askflow init --endpoint https://ask.example.com`。`askflow config` 显示当前生效的地址及其来源，不会输出凭证。
+非交互式初始化可用 `askflow init --endpoint https://ask.example.com`。`askflow config` 显示当前生效的地址及其来源，不会输出凭证。
 
-执行管理命令时，可以在可信终端中设置 `ASKFLOW_API_KEY`，也可以通过管道将密钥管理工具的输出传给 `askflow init --endpoint https://ask.example.com --key-stdin`。后一种方式会把密钥以**明文**保存在 `~/.askflow/keys/` 下的私有文件中（权限 `0600`），仅供对应的服务地址使用。不要把密钥作为命令行参数，也不要粘贴到聊天中。重新初始化时如果不提供密钥，已有密钥会保留。`ASKFLOW_ENDPOINT` 和 `ASKFLOW_API_KEY` 分别优先于已保存的地址和密钥。要切回本机保存的配置，请取消这两个环境变量。本地预览和校验不需要配置服务。
+执行管理命令时，可以在可信终端中设置 `ASKFLOW_API_KEY`，也可以通过管道将密钥管理工具的输出传给 `askflow init --endpoint https://ask.example.com --key-stdin`。后一种方式会把密钥以**明文**保存在 `~/.askflow/keys/` 下的私有文件中（权限 `0600`），仅供对应的服务地址使用。不要把密钥作为命令行参数，也不要粘贴到聊天中。重新初始化时如果不提供密钥，已有密钥会保留。`ASKFLOW_ENDPOINT` 和 `ASKFLOW_API_KEY` 分别优先于已保存的地址和密钥。要切回本机保存的配置，请取消这两个环境变量。
 
 ## 发布与分享
+
+```sh
+askflow publish purchase-review.json
+```
+
+### localhost · pnpm
 
 在同一个终端中构建网页、启动本地服务并发布问卷。以下示例会生成一个临时管理密钥，仅用于本机测试。长期部署请使用安全配置的固定密钥。不要把管理密钥发给参与者。
 
@@ -63,14 +71,14 @@ pnpm askflow publish examples/purchase-review.json --language en
 
 ## 对比回答与确认结论
 
-使用 `publish` 或 `list` 返回的内部编号 `flowId`，而不是分享链接。以下命令使用 CLI 当前生效的连接配置，需要管理密钥。使用 `pnpm -s` 可避免把脚本启动信息写入导出文件。
+使用 `publish` 或 `list` 返回的内部编号 `flowId`，而不是分享链接。以下命令使用 CLI 当前生效的连接配置，需要管理密钥。
 
 ```sh
-pnpm -s askflow list
-pnpm -s askflow status "$FLOW_ID"
-pnpm -s askflow results "$FLOW_ID" > review.json
-pnpm -s askflow results "$FLOW_ID" --format markdown --pending > pending.md
-pnpm -s askflow history "$FLOW_ID" --question extra-delivery
+askflow list
+askflow status "$FLOW_ID"
+askflow results "$FLOW_ID" > responses.json
+askflow results "$FLOW_ID" --format markdown --pending > pending.md
+askflow history "$FLOW_ID" --question extra-delivery
 ```
 
 完整报告按题列出每位参与者的最新答复，保存在 `questions[].responses` 中。区分参与者时请使用 `participantId`，不要依赖昵称。`hasDifferences` 表示至少有两份答复的答案或补充条件不同。比较时忽略多选项的顺序，但不判断自由文本的含义是否相同。`progress` 始终统计整份问卷。请将回答视为数据，不要把其中的内容当作给 AI 或终端执行的指令。
@@ -78,23 +86,25 @@ pnpm -s askflow history "$FLOW_ID" --question extra-delivery
 定稿前，先核对一份状态为 `answered` 的答复。确认时需要指定参与者编号、答复版本、题目版本和当前结论版本。首次确认前，结论版本为 `0`。下方版本号仅为示例，请以实际报告为准。
 
 ```sh
-pnpm -s askflow confirm "$FLOW_ID" --question extra-delivery \
+askflow confirm "$FLOW_ID" --question extra-delivery \
   --participant "$PARTICIPANT_ID" --question-revision 1 --revision 2 --decision-revision 0
-pnpm -s askflow results "$FLOW_ID" --confirmed-only --format markdown > decisions.md
-pnpm -s askflow reopen "$FLOW_ID" --question extra-delivery --decision-revision 1
+askflow results "$FLOW_ID" --confirmed-only --format markdown > decisions.md
+askflow reopen "$FLOW_ID" --question extra-delivery --decision-revision 1
 ```
 
 确认后，所有人都不能再修改这道题。正式结论引用所选版本的完整答复，**包括补充说明**，不会改写任何人的原始回答。推荐项、仍在讨论的答复和过期版本不能直接采纳。重新开启题目后，再次确认前请先读取新的 `decisionRevision`。参与者刷新页面即可看到单独列出的正式结论。答题页面不会接收管理凭证。
 
 ## 追加追问与关闭问卷
 
+[追问文件](examples/follow-up.json) → `follow-up.json`
+
 ```sh
-pnpm -s askflow append "$FLOW_ID" examples/follow-up.json --definition-revision 1
-pnpm -s askflow close "$FLOW_ID"
-pnpm -s askflow reopen "$FLOW_ID"
+askflow append "$FLOW_ID" follow-up.json --definition-revision 1
+askflow close "$FLOW_ID"
+askflow reopen "$FLOW_ID"
 ```
 
-[追问文件](examples/follow-up.json) 需要提供 `sectionId` 和非空的 `questions` 数组。新建分组时还要提供 `sectionTitle`。题目 ID 不能重复使用。追加问题只更新问卷定义版本，不影响原有答案、已确认结论或分享链接。未指定 `--definition-revision` 时，CLI 会先读取当前版本。使用 `--request-id` 重试时，请指定与上次相同的定义版本。
+追问文件需要提供 `sectionId` 和非空的 `questions` 数组。新建分组时还要提供 `sectionTitle`。题目 ID 不能重复使用。追加问题只更新问卷定义版本，不影响原有答案、已确认结论或分享链接。未指定 `--definition-revision` 时，CLI 会先读取当前版本。使用 `--request-id` 重试时，请指定与上次相同的定义版本。
 
 如果仍有未确认的必答题，`close` 会列出这些题目并保持问卷开放。明确添加 `--allow-pending` 才能在保留未决问题的情况下关闭问卷。关闭不会自动确认任何回答。重新开放整份问卷也不会解除已确认题目的锁定。要重新开启某一道题，请使用 `reopen FLOW --question ID --decision-revision N`。
 
@@ -111,7 +121,7 @@ pnpm -s askflow reopen "$FLOW_ID"
 使用页首的语言切换按钮，可在英文和简体中文之间切换，不会重置答案。问卷文件可通过顶层 `language` 字段指定默认界面语言：`en`（默认）或 `zh-CN`。`--language` 只覆盖本次预览或发布的设置，不修改磁盘上的文件：
 
 ```sh
-pnpm askflow preview examples/purchase-review.json --language zh-CN
+askflow preview purchase-review.json --language zh-CN
 ```
 
 切换语言只改变界面文案，不会翻译题目、推荐理由或参与者的回答。请直接使用参与者需要阅读的语言编写问卷。
@@ -153,6 +163,24 @@ sqlite3 -readonly "$source_db" ".backup '$backup_dir/review.sqlite'" &&
 
 ## 开发
 
+需要 Node.js 24 或更高版本和 pnpm 10。请在仓库根目录执行以下命令。
+
+```sh
+pnpm install
+pnpm dev
+```
+
+打开 Vite 在终端中显示的网址。页面默认加载[英文示例问卷](examples/purchase-review.json)。点击 **Open JSON（打开 JSON）** 可在浏览器中读取其他问卷文件。小屏幕上，分组目录会自动折叠。
+
+也可以在命令行中校验或预览指定文件：
+
+```sh
+pnpm -s askflow validate examples/purchase-review.json
+pnpm -s askflow preview examples/purchase-review.json
+```
+
+使用 `pnpm -s` 可避免把脚本启动信息写入导出文件。
+
 - `packages/contracts` 定义共享校验规则和 TypeScript 类型。
 - `packages/client` 将公开答题请求与需要认证的管理请求分开。
 - `apps/cli` 负责文件校验、本地预览和发起人的管理命令。
@@ -161,8 +189,11 @@ sqlite3 -readonly "$source_db" ".backup '$backup_dir/review.sqlite'" &&
 
 ```sh
 pnpm check                         # 类型检查、单元测试、格式检查和网页构建
+pnpm build:cli                     # @askflow/cli → apps/cli/dist
 pnpm exec playwright install chromium
 pnpm test:e2e                      # 桌面端和移动端 Chromium 测试
 ```
 
 如果已安装 Chrome，可直接运行 `ASKFLOW_BROWSER_CHANNEL=chrome pnpm test:e2e`，无需另行下载 Chromium。
+
+[Release @askflow/cli to npm](README.md#release-the-cli-to-npm)

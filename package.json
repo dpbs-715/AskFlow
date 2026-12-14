@@ -13,6 +13,7 @@
     "dev": "pnpm --filter @askflow/web dev",
     "start": "node apps/server/src/main.ts",
     "build": "pnpm --filter @askflow/web build",
+    "build:cli": "pnpm --filter @askflow/cli build",
     "askflow": "node apps/cli/src/main.ts",
     "typecheck": "tsc --noEmit && pnpm --filter @askflow/web typecheck",
     "test": "node --test 'packages/**/*.test.ts' 'apps/**/*.test.ts'",

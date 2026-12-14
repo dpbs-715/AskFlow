@@ -32,6 +32,10 @@ importers:
       '@askflow/web':
         specifier: workspace:*
         version: link:../web
+    devDependencies:
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@24.19.5)
 
   apps/server:
     dependencies:
