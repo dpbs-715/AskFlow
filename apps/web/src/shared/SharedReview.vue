@@ -1,24 +1,22 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { inputLimits, nicknameSchema, shareIdSchema, type PublicFlow } from '@askflow/contracts'
 import { ApiError, publicClient } from '@askflow/client/public'
 import { language, t } from '../i18n/index.ts'
-import { animateEntrance, createRevealHooks } from '../motion.ts'
+import { createRevealHooks } from '../motion.ts'
 import BookStage from '../questionnaire/BookStage.vue'
 import FlowCover from '../questionnaire/FlowCover.vue'
 import Questionnaire from '../questionnaire/Questionnaire.vue'
 import PageLoader from './PageLoader.vue'
+import ReviewEntry, { type EntryFailure } from './ReviewEntry.vue'
 
-const entryPage = useTemplateRef<HTMLElement>('entryPage')
 const reveal = createRevealHooks({ enterDuration: 0.22, leaveDuration: 0.16, y: 4 })
-let entryEntrance: ReturnType<typeof animateEntrance> = null
 
 const path = location.pathname.slice(1)
 const client = shareIdSchema.safeParse(path).success ? publicClient(path) : null
 const flow = shallowRef<PublicFlow>()
 const loading = ref(false)
-const failure = ref<'invalidLink' | 'loadFailed' | 'rateLimited'>()
-const link = ref('')
+const failure = ref<EntryFailure | undefined>(!client && path ? 'invalidLink' : undefined)
 const name = ref('')
 const joining = ref(false)
 const joinFailure = ref<
@@ -44,17 +42,6 @@ async function load() {
       code === 'not_found' ? 'invalidLink' : code === 'rate_limited' ? 'rateLimited' : 'loadFailed'
   } finally {
     loading.value = false
-  }
-}
-
-function openLink() {
-  try {
-    const url = new URL(link.value.trim(), location.origin)
-    const shareId = shareIdSchema.parse(url.pathname.slice(1))
-    if (url.origin !== location.origin) throw new Error('Different origin')
-    location.assign(`/${shareId}`)
-  } catch {
-    failure.value = 'invalidLink'
   }
 }
 
@@ -95,19 +82,9 @@ async function join() {
 
 onMounted(() => {
   if (client) void load()
-  else if (path) failure.value = 'invalidLink'
-  else {
-    entryEntrance = animateEntrance(entryPage.value, 'h1, .input-row', {
-      y: 10,
-      duration: 0.38,
-      stagger: 0.06,
-      ease: 'power3.out',
-    })
-  }
 })
 
 onUnmounted(() => {
-  entryEntrance?.revert()
   reveal.cleanup()
 })
 </script>
@@ -210,37 +187,17 @@ onUnmounted(() => {
 
   <PageLoader v-else-if="loading || (client && !failure)" :label="t.loading" />
 
-  <main v-else ref="entryPage" class="container entry-page">
-    <form v-if="!path" @submit.prevent="openLink">
-      <h1>{{ t.openReview }}</h1>
-      <div class="input-row">
-        <input v-model="link" :aria-label="t.shareLink" :placeholder="t.shareLink" required />
-        <button class="primary-btn" type="submit" :disabled="!link.trim()">{{ t.open }}</button>
-      </div>
-    </form>
-    <p v-if="failure" role="alert">{{ t[failure] }}</p>
-    <button
-      v-if="failure && client && failure !== 'invalidLink'"
-      class="primary-btn"
-      type="button"
-      @click="load"
-    >
-      {{ t.retry }}
-    </button>
-  </main>
+  <ReviewEntry
+    v-else
+    :has-path="!!path"
+    :failure="failure"
+    :can-retry="!!client"
+    @retry="load"
+    @update:failure="failure = $event"
+  />
 </template>
 
 <style scoped>
-.entry-page {
-  max-width: 34rem;
-  padding-block: 16vh 6rem;
-}
-h1 {
-  font-size: clamp(1.85rem, 3.2vw, 2.35rem);
-  line-height: 1.2;
-  color: var(--ink);
-  margin-bottom: 1.5rem;
-}
 .joined,
 .read-only,
 .view-only-strip {
@@ -356,6 +313,10 @@ input::placeholder {
 @media (max-width: 32rem) {
   .cover-form .input-row {
     flex-direction: column;
+  }
+  .cover-form .input-row input {
+    flex: 0 0 auto;
+    width: 100%;
   }
   .cover-form .primary-btn {
     width: 100%;
