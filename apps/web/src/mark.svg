@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
     .bg {
-      fill: #1f4e84;
+      fill: #141311;
     }
     .fg {
-      stroke: #f8f8f6;
+      stroke: #eac474;
     }
     .node {
-      fill: #f8f8f6;
+      fill: #eac474;
     }
     @media (prefers-color-scheme: dark) {
       .bg {
-        fill: #7aa7e0;
+        fill: #eac474;
       }
       .fg {
-        stroke: #0c0e11;
+        stroke: #090908;
       }
       .node {
-        fill: #0c0e11;
+        fill: #090908;
       }
     }
   </style>

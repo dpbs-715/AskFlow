@@ -20,9 +20,9 @@ const questionCount = computed(() =>
 
 onMounted(() => {
   entrance = animateEntrance(coverRoot.value, '.cover-reveal', {
-    y: 14,
-    duration: 0.46,
-    stagger: 0.06,
+    y: 12,
+    duration: 0.44,
+    stagger: 0.055,
     ease: 'power3.out',
   })
 })
@@ -33,153 +33,158 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="coverRoot" class="cover-page">
-    <div class="folio-sheet">
-      <div class="folio-shade" aria-hidden="true" />
-      <div class="folio-inner">
-        <div class="folio-meta cover-reveal">
-          <span>{{ String(sectionCount).padStart(2, '0') }} {{ t.sectionCount }}</span>
-          <span class="dot" aria-hidden="true" />
-          <span>{{ String(questionCount).padStart(2, '0') }} {{ t.questionCount }}</span>
-          <template v-if="confirmed > 0">
-            <span class="dot" aria-hidden="true" />
-            <span class="confirmed">{{ confirmed }} {{ t.confirmedCount }}</span>
-          </template>
-        </div>
+  <section ref="coverRoot" class="cover-sheet" :aria-label="flow.title">
+    <div class="container cover-grid">
+      <aside class="cover-rail cover-reveal">
+        <dl class="cover-meta">
+          <div class="meta-item">
+            <dt class="meta-num">{{ String(sectionCount).padStart(2, '0') }}</dt>
+            <dd class="meta-label">{{ t.sectionCount }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt class="meta-num">{{ String(questionCount).padStart(2, '0') }}</dt>
+            <dd class="meta-label">{{ t.questionCount }}</dd>
+          </div>
+          <div v-if="confirmed > 0" class="meta-item is-confirmed">
+            <dt class="meta-num">{{ String(confirmed).padStart(2, '0') }}</dt>
+            <dd class="meta-label">{{ t.confirmedCount }}</dd>
+          </div>
+        </dl>
+      </aside>
 
+      <div class="cover-main">
         <h1 class="cover-reveal">{{ flow.title }}</h1>
 
         <MarkdownText
           v-if="flow.description"
-          class="folio-lead cover-reveal"
+          class="cover-lead cover-reveal"
           :source="flow.description"
         />
 
-        <div class="folio-divider cover-reveal" aria-hidden="true" />
+        <div class="cover-divider cover-reveal" aria-hidden="true" />
 
-        <div class="folio-actions cover-reveal">
+        <div class="cover-actions cover-reveal">
           <slot />
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.cover-page {
+.cover-sheet {
+  position: relative;
+  width: 100%;
   min-height: calc(100dvh - var(--header-height));
+  background: var(--cover-bg);
+}
+
+.cover-grid {
   display: grid;
-  place-items: center;
-  padding: clamp(2rem, 6vh, 4.5rem) 1.25rem;
+  grid-template-columns: 13.5rem minmax(0, 42rem);
+  justify-content: space-between;
+  gap: 4rem;
+  align-items: start;
+  padding-block: clamp(4.5rem, 14vh, 9rem) clamp(3rem, 7vh, 5.5rem);
 }
 
-.folio-sheet {
-  position: relative;
-  width: min(44rem, 100%);
-  background: var(--surface);
-  border: 1px solid var(--control-line);
-  padding: clamp(2.25rem, 5.5vw, 4.25rem) clamp(1.5rem, 5.5vw, 4rem) clamp(2.25rem, 5.5vw, 4.25rem)
-    clamp(2rem, 6.2vw, 4.5rem);
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  will-change: transform, opacity;
+.cover-rail {
+  padding-top: 0.75rem;
 }
 
-/* Subtle left book-spine binding crease */
-.folio-sheet::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 12px;
-  width: 1px;
-  background: var(--line);
-  pointer-events: none;
-}
-
-/* Subtle right-edge folio page stack */
-.folio-sheet::after {
-  content: '';
-  position: absolute;
-  top: 6px;
-  right: -5px;
-  bottom: 6px;
-  width: 4px;
-  border-top: 1px solid var(--line);
-  border-right: 1px solid var(--control-line);
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-  pointer-events: none;
-}
-
-.folio-shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--ink) 24%, transparent) 0%,
-    color-mix(in srgb, var(--ink) 6%, transparent) 24%,
-    transparent 58%,
-    color-mix(in srgb, var(--ink) 14%, transparent) 100%
-  );
-  z-index: 2;
-}
-
-.folio-inner {
-  position: relative;
-  z-index: 1;
-}
-
-.folio-meta {
+.cover-meta {
+  margin: 0;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.55rem 0.7rem;
+  flex-direction: column;
+  gap: 0.65rem;
   font-family: var(--font-detail);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.meta-num {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.meta-label {
+  margin: 0;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-.folio-meta .dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 9999px;
-  background: var(--control-line);
-}
-
-.folio-meta .confirmed {
+.meta-item.is-confirmed .meta-num,
+.meta-item.is-confirmed .meta-label {
   color: var(--accent);
 }
 
 h1 {
-  margin-top: 1.5rem;
-  font-size: clamp(2rem, 4.2vw, 3rem);
-  line-height: 1.14;
-  letter-spacing: -0.015em;
+  font-size: clamp(2.35rem, 4.6vw, 3.6rem);
+  line-height: 1.09;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
-.folio-lead {
-  margin-top: 1.35rem;
+.cover-lead {
+  margin-top: 1.5rem;
   max-width: 36rem;
   color: var(--body);
 }
 
-.folio-divider {
-  margin-block: 2.25rem 2rem;
+.cover-divider {
+  margin-block: clamp(2.1rem, 4.5vh, 3rem) clamp(1.75rem, 3.5vh, 2.5rem);
   height: 1px;
   background: var(--line);
 }
 
-@media (max-width: 38rem) {
-  .folio-sheet::after {
-    display: none;
+@media (max-width: 65rem) {
+  .cover-grid {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: 2.5rem;
   }
-  .folio-divider {
+}
+
+@media (max-width: 54rem) {
+  .cover-grid {
+    display: block;
+    padding-block: clamp(2.5rem, 8vh, 4.5rem) 3.5rem;
+  }
+  .cover-rail {
+    padding-top: 0;
+    margin-bottom: 1.5rem;
+  }
+  .cover-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.95rem;
+  }
+  .meta-item {
+    gap: 0.4rem;
+  }
+  .meta-item + .meta-item::before {
+    content: '';
+    width: 3px;
+    height: 3px;
+    border-radius: 9999px;
+    background: var(--control-line);
+    align-self: center;
+    margin-right: 0.55rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 8.2vw, 2.5rem);
+    line-height: 1.12;
+  }
+  .cover-lead {
+    margin-top: 1.15rem;
+  }
+  .cover-divider {
     margin-block: 1.75rem 1.5rem;
   }
 }

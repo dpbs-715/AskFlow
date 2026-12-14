@@ -7,9 +7,130 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/src/mark.svg" />
     <title>AskFlow · Local preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #faf8f4;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']),
+        html:not([data-theme='light']) body {
+          background: #090908;
+        }
+      }
+      html[data-theme='dark'],
+      html[data-theme='dark'] body {
+        background: #090908;
+      }
+      .boot-screen {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+      }
+      .boot-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+      }
+      .boot-mark {
+        width: 28px;
+        height: 28px;
+        opacity: 0.92;
+      }
+      .boot-mark-bg {
+        fill: #141311;
+      }
+      .boot-mark-fg {
+        stroke: #eac474;
+      }
+      .boot-mark-node {
+        fill: #eac474;
+      }
+      .boot-track {
+        position: relative;
+        width: 48px;
+        height: 1px;
+        background: rgba(20, 19, 17, 0.12);
+        overflow: hidden;
+      }
+      .boot-bar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 45%;
+        background: #865e14;
+        animation: boot-glide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) .boot-mark-bg {
+          fill: #eac474;
+        }
+        html:not([data-theme='light']) .boot-mark-fg {
+          stroke: #090908;
+        }
+        html:not([data-theme='light']) .boot-mark-node {
+          fill: #090908;
+        }
+        html:not([data-theme='light']) .boot-track {
+          background: rgba(245, 244, 240, 0.14);
+        }
+        html:not([data-theme='light']) .boot-bar {
+          background: #eac474;
+        }
+      }
+      html[data-theme='dark'] .boot-mark-bg {
+        fill: #eac474;
+      }
+      html[data-theme='dark'] .boot-mark-fg {
+        stroke: #090908;
+      }
+      html[data-theme='dark'] .boot-mark-node {
+        fill: #090908;
+      }
+      html[data-theme='dark'] .boot-track {
+        background: rgba(245, 244, 240, 0.14);
+      }
+      html[data-theme='dark'] .boot-bar {
+        background: #eac474;
+      }
+      @keyframes boot-glide {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(240%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-bar {
+          width: 100%;
+          opacity: 0.45;
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="boot-screen" aria-hidden="true">
+        <div class="boot-inner">
+          <svg class="boot-mark" viewBox="0 0 32 32" width="28" height="28">
+            <rect class="boot-mark-bg" width="32" height="32" rx="4" />
+            <path
+              class="boot-mark-fg"
+              d="M6.5 10H12L16.5 16"
+              fill="none"
+              stroke-width="2.5"
+              stroke-opacity="0.46"
+            />
+            <path class="boot-mark-fg" d="M6.5 22H12L16.5 16H21.5" fill="none" stroke-width="2.5" />
+            <rect class="boot-mark-node" x="20.5" y="13.5" width="5" height="5" />
+          </svg>
+          <div class="boot-track"><div class="boot-bar"></div></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

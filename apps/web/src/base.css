@@ -7,28 +7,33 @@
     'Noto Sans CJK SC', sans-serif;
   --font-detail: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', Menlo, monospace;
 
-  /* Light theme primitives (alabaster paper & archival ink) */
+  /* Light theme primitives (warm cotton paper, deep charcoal ink & antique bronze-gold) */
   color-scheme: light;
-  --bg: #f8f8f6;
+  --bg: #faf8f4;
   --surface: #ffffff;
-  --ink: #14171c;
-  --body: #3b4048;
-  --muted: #616770;
-  --accent: #1f4e84;
-  --accent-ink: #f8f8f6;
-  --accent-hover: #173d68;
-  --discuss: #9e4614;
-  --recommend: #1e664b;
-  --error: #ad2a36;
+  --cover-bg: #f4f1ea;
+  --cover-verso-bg: #ebe6dc;
+  --book-shadow-ink: #14110c;
+  --ink: #141311;
+  --body: #3e3b36;
+  --muted: #6c675e;
+  --accent: #865e14;
+  --accent-ink: #faf8f4;
+  --accent-hover: #6b4a0d;
+  --discuss: #b04324;
+  --recommend: #20634a;
+  --error: #a82834;
+  --mark-bg: #141311;
+  --mark-ink: #eac474;
 
   /* Theme-calibrated mix weights */
   --line-alpha: 10%;
-  --control-line-alpha: 24%;
-  --field-line-alpha: 44%;
+  --control-line-alpha: 22%;
+  --field-line-alpha: 42%;
   --hover-alpha: 3.5%;
   --pill-alpha: 4.5%;
-  --wash-alpha: 7%;
-  --tint-line-alpha: 38%;
+  --wash-alpha: 7.5%;
+  --tint-line-alpha: 40%;
   --recommend-line-alpha: 30%;
   --focus-ring-alpha: 20%;
   --focus-wash-alpha: 4.5%;
@@ -36,7 +41,7 @@
 
   /* Derived structural & surface tokens */
   --surface-hover: color-mix(in srgb, var(--ink) var(--hover-alpha), transparent);
-  --bar-bg: color-mix(in srgb, var(--bg) 86%, transparent);
+  --bar-bg: color-mix(in srgb, var(--bg) 88%, transparent);
   --line: color-mix(in srgb, var(--ink) var(--line-alpha), transparent);
   --control-line: color-mix(in srgb, var(--ink) var(--control-line-alpha), transparent);
   --field-line: color-mix(in srgb, var(--ink) var(--field-line-alpha), transparent);
@@ -58,9 +63,9 @@
   --focus-surface: color-mix(in srgb, var(--accent) var(--focus-wash-alpha), var(--surface));
 
   /* Derived action, pill & selection tokens */
-  --action-bg: var(--accent);
-  --action-ink: var(--accent-ink);
-  --action-hover: var(--accent-hover);
+  --action-bg: #141311;
+  --action-ink: #faf8f4;
+  --action-hover: #2c2924;
   --pill-bg: color-mix(in srgb, var(--ink) var(--pill-alpha), transparent);
   --pill-active-bg: var(--ink);
   --pill-active-ink: var(--bg);
@@ -82,64 +87,91 @@
   overflow-wrap: anywhere;
   accent-color: var(--accent);
   caret-color: var(--accent);
+  scrollbar-gutter: stable;
   scrollbar-color: var(--control-line) transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 :root[data-theme='dark'] {
-  /* Dark theme primitives (obsidian slate & luminous cobalt) */
+  /* Dark theme primitives (dpbs.site-inspired warm obsidian & champagne gold) */
   color-scheme: dark;
-  --bg: #0c0e11;
-  --surface: #14171c;
-  --ink: #f0f2f5;
-  --body: #b8bec7;
-  --muted: #8b939f;
-  --accent: #7aa7e0;
-  --accent-ink: #0c0e11;
-  --accent-hover: #94baea;
-  --discuss: #e59a54;
-  --recommend: #76c2a1;
-  --error: #ec7e86;
+  --bg: #090908;
+  --surface: #111110;
+  --cover-bg: #0e0e0c;
+  --cover-verso-bg: #171613;
+  --book-shadow-ink: #000000;
+  --ink: #f5f4f0;
+  --body: #c2bfb8;
+  --muted: #908c84;
+  --accent: #eac474;
+  --accent-ink: #090908;
+  --accent-hover: #f3d492;
+  --discuss: #df7e5d;
+  --recommend: #7cc2a2;
+  --error: #e6787e;
+  --mark-bg: #eac474;
+  --mark-ink: #090908;
+
+  --action-bg: var(--accent);
+  --action-ink: var(--accent-ink);
+  --action-hover: var(--accent-hover);
+  --pill-active-bg: var(--accent);
+  --pill-active-ink: var(--accent-ink);
+  --selection-bg: var(--accent);
+  --selection-ink: var(--accent-ink);
 
   --line-alpha: 11%;
-  --control-line-alpha: 22%;
-  --field-line-alpha: 38%;
-  --hover-alpha: 4.5%;
-  --pill-alpha: 5%;
-  --wash-alpha: 12%;
-  --tint-line-alpha: 42%;
+  --control-line-alpha: 20%;
+  --field-line-alpha: 36%;
+  --hover-alpha: 4%;
+  --pill-alpha: 4.5%;
+  --wash-alpha: 10%;
+  --tint-line-alpha: 44%;
   --recommend-line-alpha: 34%;
-  --focus-ring-alpha: 26%;
-  --focus-wash-alpha: 8%;
+  --focus-ring-alpha: 24%;
+  --focus-wash-alpha: 7%;
   --selection-alpha: 28%;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0c0e11;
-    --surface: #14171c;
-    --ink: #f0f2f5;
-    --body: #b8bec7;
-    --muted: #8b939f;
-    --accent: #7aa7e0;
-    --accent-ink: #0c0e11;
-    --accent-hover: #94baea;
-    --discuss: #e59a54;
-    --recommend: #76c2a1;
-    --error: #ec7e86;
+    --bg: #090908;
+    --surface: #111110;
+    --cover-bg: #0e0e0c;
+    --cover-verso-bg: #171613;
+    --book-shadow-ink: #000000;
+    --ink: #f5f4f0;
+    --body: #c2bfb8;
+    --muted: #908c84;
+    --accent: #eac474;
+    --accent-ink: #090908;
+    --accent-hover: #f3d492;
+    --discuss: #df7e5d;
+    --recommend: #7cc2a2;
+    --error: #e6787e;
+    --mark-bg: #eac474;
+    --mark-ink: #090908;
+
+    --action-bg: var(--accent);
+    --action-ink: var(--accent-ink);
+    --action-hover: var(--accent-hover);
+    --pill-active-bg: var(--accent);
+    --pill-active-ink: var(--accent-ink);
+    --selection-bg: var(--accent);
+    --selection-ink: var(--accent-ink);
 
     --line-alpha: 11%;
-    --control-line-alpha: 22%;
-    --field-line-alpha: 38%;
-    --hover-alpha: 4.5%;
-    --pill-alpha: 5%;
-    --wash-alpha: 12%;
-    --tint-line-alpha: 42%;
+    --control-line-alpha: 20%;
+    --field-line-alpha: 36%;
+    --hover-alpha: 4%;
+    --pill-alpha: 4.5%;
+    --wash-alpha: 10%;
+    --tint-line-alpha: 44%;
     --recommend-line-alpha: 34%;
-    --focus-ring-alpha: 26%;
-    --focus-wash-alpha: 8%;
+    --focus-ring-alpha: 24%;
+    --focus-wash-alpha: 7%;
     --selection-alpha: 28%;
   }
 }

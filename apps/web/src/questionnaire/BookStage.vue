@@ -1,90 +1,123 @@
 <script setup lang="ts">
-import { nextTick, onUnmounted, provide, readonly, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onUnmounted, provide, readonly, ref, useTemplateRef, watch } from 'vue'
 import {
-  animateBookTurn,
-  bookTurningKey,
-  prefersReducedMotion,
-  type BookTurnHandle,
-} from '../motion.ts'
+  captureCoverSnapshot,
+  playWebGLBookCurl,
+  type BookCurlHandle,
+  type CoverSnapshot,
+} from '../book-curl.ts'
+import { bookTurningKey, prefersReducedMotion } from '../motion.ts'
 
 const { coverOpen } = defineProps<{ coverOpen: boolean }>()
-const stageRef = useTemplateRef<HTMLElement>('stage')
 const coverLayerRef = useTemplateRef<HTMLElement>('coverLayer')
-const contentLayerRef = useTemplateRef<HTMLElement>('contentLayer')
-const turning = ref(false)
+const curlCanvasRef = useTemplateRef<HTMLCanvasElement>('curlCanvas')
+const phase = ref<'idle' | 'preparing' | 'curling'>('idle')
+const curlRect = ref({ top: 0, width: 0, height: 0 })
+
+const turning = computed(() => phase.value !== 'idle')
+const showCover = computed(() => coverOpen || phase.value === 'preparing')
+const showContent = computed(() => !coverOpen && phase.value !== 'preparing')
 
 provide(bookTurningKey, readonly(turning))
 
-let activeTurn: BookTurnHandle | null = null
+let activeCurl: BookCurlHandle | null = null
 let turnToken = 0
 
-function stopTurn() {
-  activeTurn?.cleanup()
-  activeTurn = null
+function stopCurl() {
+  activeCurl?.cleanup()
+  activeCurl = null
 }
 
 watch(
   () => coverOpen,
   async (next, prev) => {
     const token = ++turnToken
-    stopTurn()
+    stopCurl()
 
     if (prev && !next) {
       if (prefersReducedMotion()) {
-        turning.value = false
+        phase.value = 'idle'
+        window.scrollTo(0, 0)
         return
       }
-      turning.value = true
+
+      const coverEl = coverLayerRef.value
+      const snapshot: CoverSnapshot | null = coverEl ? captureCoverSnapshot(coverEl) : null
+      if (!snapshot) {
+        phase.value = 'idle'
+        window.scrollTo(0, 0)
+        return
+      }
+
+      // Phase 1: Mount canvas ON TOP of the still-visible live Cover DOM so zero blank frames occur
+      curlRect.value = {
+        top: snapshot.topOffset,
+        width: snapshot.width,
+        height: snapshot.height,
+      }
+      phase.value = 'preparing'
       await nextTick()
       if (token !== turnToken || coverOpen) return
 
-      const stage = stageRef.value
-      const coverLayer = coverLayerRef.value
-      const contentLayer = contentLayerRef.value
-      if (!stage || !coverLayer || !contentLayer) {
-        turning.value = false
+      const canvas = curlCanvasRef.value
+      if (!canvas) {
+        phase.value = 'idle'
+        window.scrollTo(0, 0)
         return
       }
 
-      activeTurn = animateBookTurn({
-        stage,
-        coverLayer,
-        contentLayer,
-        onComplete: () => {
-          if (token !== turnToken) return
-          activeTurn = null
-          turning.value = false
-        },
+      // Render opaque Frame 0 synchronously onto canvas BEFORE hiding Cover or mounting Questionnaire
+      activeCurl = playWebGLBookCurl(canvas, snapshot, () => {
+        if (token !== turnToken) return
+        activeCurl = null
+        phase.value = 'idle'
       })
+
+      if (activeCurl) {
+        // Phase 2: Swap DOM & reset scroll safely behind the opaque Frame 0 cover canvas
+        phase.value = 'curling'
+        window.scrollTo(0, 0)
+      } else {
+        phase.value = 'idle'
+        window.scrollTo(0, 0)
+      }
       return
     }
 
-    turning.value = false
+    phase.value = 'idle'
   },
 )
 
 onUnmounted(() => {
   turnToken++
-  stopTurn()
+  stopCurl()
 })
-
-defineExpose({ stageRef, coverLayerRef, contentLayerRef, turning })
 </script>
 
 <template>
-  <div ref="stage" class="book-stage" :class="{ turning }">
-    <div v-if="!coverOpen || turning" ref="contentLayer" class="book-content">
+  <div class="book-stage">
+    <div v-if="showContent" class="book-content">
       <slot name="content" />
     </div>
     <div
-      v-if="coverOpen || turning"
+      v-if="showCover"
       ref="coverLayer"
       class="book-cover"
-      :class="{ 'is-turning': turning }"
-      :aria-hidden="turning || undefined"
+      :aria-hidden="phase === 'preparing' || undefined"
     >
       <slot name="cover" />
     </div>
+    <canvas
+      v-if="turning"
+      ref="curlCanvas"
+      class="book-curl-canvas"
+      :style="{
+        top: `${curlRect.top}px`,
+        width: `${curlRect.width}px`,
+        height: `${curlRect.height}px`,
+      }"
+      aria-hidden="true"
+    />
   </div>
 </template>
 
@@ -92,17 +125,11 @@ defineExpose({ stageRef, coverLayerRef, contentLayerRef, turning })
 .book-stage {
   position: relative;
 }
-.book-stage.turning {
-  perspective: 1800px;
-  perspective-origin: 42% 38%;
-  overflow-x: clip;
-}
-.book-cover.is-turning {
+.book-curl-canvas {
   position: fixed;
-  inset: var(--header-height) 0 0 0;
-  z-index: 4;
-  background: color-mix(in srgb, var(--bg) calc(var(--book-backdrop, 1) * 100%), transparent);
-  transform-style: preserve-3d;
+  left: 0;
+  z-index: 5;
   pointer-events: none;
+  display: block;
 }
 </style>

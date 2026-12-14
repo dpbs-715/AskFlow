@@ -7,6 +7,7 @@ import { animateEntrance, createRevealHooks } from '../motion.ts'
 import BookStage from '../questionnaire/BookStage.vue'
 import FlowCover from '../questionnaire/FlowCover.vue'
 import Questionnaire from '../questionnaire/Questionnaire.vue'
+import PageLoader from './PageLoader.vue'
 
 const entryPage = useTemplateRef<HTMLElement>('entryPage')
 const reveal = createRevealHooks({ enterDuration: 0.22, leaveDuration: 0.16, y: 4 })
@@ -60,7 +61,6 @@ function openLink() {
 function enterViewOnly() {
   if (joining.value) return
   coverOpen.value = false
-  window.scrollTo(0, 0)
 }
 
 async function join() {
@@ -81,7 +81,6 @@ async function join() {
     inlineJoinOpen.value = false
     if (coverOpen.value) {
       coverOpen.value = false
-      window.scrollTo(0, 0)
     }
   } catch (error) {
     const code = error instanceof ApiError ? error.failure.code : null
@@ -209,6 +208,8 @@ onUnmounted(() => {
     </template>
   </BookStage>
 
+  <PageLoader v-else-if="loading || (client && !failure)" :label="t.loading" />
+
   <main v-else ref="entryPage" class="container entry-page">
     <form v-if="!path" @submit.prevent="openLink">
       <h1>{{ t.openReview }}</h1>
@@ -217,7 +218,6 @@ onUnmounted(() => {
         <button class="primary-btn" type="submit" :disabled="!link.trim()">{{ t.open }}</button>
       </div>
     </form>
-    <p v-if="loading" class="loading" role="status">{{ t.loading }}</p>
     <p v-if="failure" role="alert">{{ t[failure] }}</p>
     <button
       v-if="failure && client && failure !== 'invalidLink'"
@@ -295,10 +295,6 @@ h1 {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.loading {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
 .input-row {
   display: flex;
   flex-wrap: wrap;
@@ -339,16 +335,31 @@ input::placeholder {
     0 0 0 2px var(--focus-ring-offset),
     0 0 0 4px var(--focus-border);
 }
+.cover-form .input-row {
+  max-width: 32rem;
+}
+.cover-form input,
+.cover-form .primary-btn {
+  min-height: 2.75rem;
+}
 .cover-secondary {
-  margin-top: 1.15rem;
+  margin-top: 1.05rem;
   display: flex;
   align-items: center;
 }
 .ghost-link {
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   font-size: 0.84rem;
   font-weight: 450;
   color: var(--muted);
+}
+@media (max-width: 32rem) {
+  .cover-form .input-row {
+    flex-direction: column;
+  }
+  .cover-form .primary-btn {
+    width: 100%;
+  }
 }
 .ghost-link:hover:enabled {
   color: var(--ink);

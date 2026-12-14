@@ -2,29 +2,35 @@
 name: AskFlow
 themes:
   light:
-    bg: '#f8f8f6'
+    bg: '#faf8f4'
     surface: '#ffffff'
-    ink: '#14171c'
-    body: '#3b4048'
-    muted: '#616770'
-    accent: '#1f4e84'
-    accent-ink: '#f8f8f6'
-    accent-hover: '#173d68'
-    discuss: '#9e4614'
-    recommend: '#1e664b'
-    error: '#ad2a36'
+    cover-bg: '#f4f1ea'
+    cover-verso-bg: '#ebe6dc'
+    ink: '#141311'
+    body: '#3e3b36'
+    muted: '#6c675e'
+    accent: '#865e14'
+    accent-ink: '#faf8f4'
+    accent-hover: '#6b4a0d'
+    action-bg: '#141311'
+    discuss: '#b04324'
+    recommend: '#20634a'
+    error: '#a82834'
   dark:
-    bg: '#0c0e11'
-    surface: '#14171c'
-    ink: '#f0f2f5'
-    body: '#b8bec7'
-    muted: '#8b939f'
-    accent: '#7aa7e0'
-    accent-ink: '#0c0e11'
-    accent-hover: '#94baea'
-    discuss: '#e59a54'
-    recommend: '#76c2a1'
-    error: '#ec7e86'
+    bg: '#090908'
+    surface: '#111110'
+    cover-bg: '#0e0e0c'
+    cover-verso-bg: '#171613'
+    ink: '#f5f4f0'
+    body: '#c2bfb8'
+    muted: '#908c84'
+    accent: '#eac474'
+    accent-ink: '#090908'
+    accent-hover: '#f3d492'
+    action-bg: '#eac474'
+    discuss: '#df7e5d'
+    recommend: '#7cc2a2'
+    error: '#e6787e'
 typography:
   display: "'Bodoni Moda', 'Bodoni 72', Didot, 'Songti SC', 'Noto Serif CJK SC', serif"
   body: "'DM Sans', 'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif"
@@ -39,13 +45,13 @@ A minimalist editorial review sheet combining typography-first hierarchy, crisp 
 
 ## Themes & Color
 
-Supports both Light (alabaster paper `#f8f8f6` with archival Prussian ink `#1f4e84`) and Dark (obsidian slate `#0c0e11` with luminous slate-cobalt `#7aa7e0`). Defaults to the OS color scheme and persists manual toggles in `localStorage`.
+Supports both Dark (warm obsidian `#090908` with champagne gold `#eac474`, inspired by `dpbs.site`) and Light (warm cotton paper `#faf8f4` with deep charcoal ink `#141311` primary actions and antique bronze-gold `#865e14` accents). Defaults to the OS color scheme and persists manual toggles in `localStorage`.
 
 All structural lines, surface washes, focus rings, and text selections derive from core theme primitives via `color-mix()` in `apps/web/src/base.css` so no component hardcodes colors.
 
-- **Archival Ink / Slate-Cobalt (`--accent`)**: Progress, answered states, selected options, confirmed decisions, focus states, and compact primary form actions (`--action-bg`).
-- **Burnt Ochre / Terracotta (`--discuss`)**: Discussion flags, high-priority labels, and closed-review notices.
-- **Pine Sage (`--recommend`)**: Recommended option badge and rationale. A recommendation never gets a selection border unless selected.
+- **Champagne Gold / Antique Bronze (`--accent`)**: Progress, answered states, selected options, confirmed decisions, focus rings, and dark-mode primary actions (`--action-bg` uses charcoal ink `#141311` on light paper and champagne gold `#eac474` on obsidian).
+- **Terracotta Coral / Rust (`--discuss`)**: Discussion flags, high-priority labels, and closed-review notices—shifted red-clay to stay unmistakable from gold.
+- **Eucalyptus Sage / Botanical Pine (`--recommend`)**: Recommended option badge and rationale. A recommendation never gets a selection border unless selected.
 - **Archival Crimson / Muted Rose (`--error`)**: Load and validation errors.
 
 ## Focus & Interaction
@@ -54,7 +60,7 @@ Bordered inputs (`<input>`, `<textarea>`), option rows (`.choice`), ghost button
 
 ## Brand Mark
 
-`apps/web/src/mark.svg` depicts two option paths converging into a single square decision node. The header renders the same geometry inline bound to `--accent` and `--accent-ink` so it stays synchronized with manual theme toggles; the standalone favicon adapts via `prefers-color-scheme`.
+`apps/web/src/mark.svg` depicts two option paths converging into a single square decision node in obsidian and champagne gold. The header and page loader render the same geometry inline bound to `--mark-bg` and `--mark-ink` so they stay synchronized with manual theme toggles; the standalone favicon adapts via `prefers-color-scheme`.
 
 ## Typography
 
@@ -68,8 +74,8 @@ Three self-hosted Latin faces paired with native CJK fallbacks:
 
 Questions sit directly on the page background separated by 1px horizontal hairlines—no nested card boxes or drop shadows. The left sidebar stays minimal with a 2px progress hairline and sharp-cornered (`0px`) numbered index tiles; at `54rem` and below it collapses into a sticky disclosure bar. Omit self-evident descriptive copy while preserving all user-authored question content, comparison tables, accessibility labels, and status feedback.
 
-## Cover Folio & Motion
+## Cover & Book Page-Curl Motion
 
-Unjoined guests visiting an open shared review arrive on a centered editorial cover folio (`FlowCover.vue`) displaying the questionnaire title, Markdown overview, section/question counts, nickname join form, and a secondary **View only** entry. Local preview provides an optional **Cover** toggle in the header so authors can inspect the same cover experience.
+Unjoined guests visiting an open shared review arrive on a full-bleed minimalist cover (`FlowCover.vue`) aligned to the worksheet's two-column editorial grid, showing section/question/confirmed counts, the `Bodoni Moda` title, Markdown overview, nickname join form, and a secondary **View only** entry—without floating card chrome or decorative border bars. Local preview provides an optional **Cover** toggle in the header.
 
-Entering the worksheet from the cover runs a GSAP 3D book page-turn timeline (`BookStage.vue` / `motion.ts`) hinged on the left spine with dynamic crease shading, then clears all inline transform and perspective properties so sticky positioning remains intact. Supporting micro-interactions (editorial entrances, smooth note/alternative disclosures, mobile index drawer, GPU progress bar fill, and subtle selection settles) are driven by GSAP with scoped `gsap.context()` cleanup and full `prefers-reduced-motion` compliance.
+Entering the worksheet from the cover runs a zero-dependency WebGL2 cylindrical page-curl shader (`book-curl.ts` / `BookStage.vue`) driven by GSAP: a Retina 2D Canvas snapshot of the cover bends across a `128 × 80` 3D subdivided cylinder mesh with curved shading, a matte archival paper verso, and a dynamic cast shadow sweeping across the live worksheet underneath. On completion, all GPU buffers and textures are disposed and the canvas unmounts cleanly so sticky positioning and native interactions remain unaffected. Respects `prefers-reduced-motion` and falls back to an instant swap when WebGL2 is unavailable.

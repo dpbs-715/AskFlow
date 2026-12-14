@@ -17,6 +17,10 @@ const reading = ref(false)
 const error = shallowRef<Error>()
 const dirty = ref(false)
 const coverOpen = ref(false)
+
+function closeCover() {
+  coverOpen.value = false
+}
 language.value = props.initialFlow?.language ?? 'en'
 watchEffect(() => {
   document.documentElement.lang = language.value
@@ -58,21 +62,21 @@ async function openFile() {
     <div class="container toolbar">
       <span class="brand">
         <svg class="brand-mark" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
-          <rect width="32" height="32" rx="4" fill="var(--accent)" />
+          <rect width="32" height="32" rx="4" fill="var(--mark-bg)" />
           <path
             d="M6.5 10H12L16.5 16"
             fill="none"
-            stroke="var(--accent-ink)"
+            stroke="var(--mark-ink)"
             stroke-width="2.5"
             stroke-opacity="0.46"
           />
           <path
             d="M6.5 22H12L16.5 16H21.5"
             fill="none"
-            stroke="var(--accent-ink)"
+            stroke="var(--mark-ink)"
             stroke-width="2.5"
           />
-          <rect x="20.5" y="13.5" width="5" height="5" fill="var(--accent-ink)" />
+          <rect x="20.5" y="13.5" width="5" height="5" fill="var(--mark-ink)" />
         </svg>
         AskFlow
       </span>
@@ -152,7 +156,7 @@ async function openFile() {
   <BookStage v-if="flow" :cover-open="coverOpen">
     <template #cover>
       <FlowCover :flow="flow">
-        <button class="start-preview" type="button" @click="coverOpen = false">
+        <button class="start-preview" type="button" @click="closeCover">
           {{ t.startPreview }}
         </button>
       </FlowCover>
@@ -168,7 +172,7 @@ async function openFile() {
 .top-bar {
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: 10;
   background: var(--bar-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
@@ -218,8 +222,8 @@ async function openFile() {
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 .start-preview {
-  min-height: 2.65rem;
-  padding: 0.6rem 1.35rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.65rem;
   background: var(--action-bg);
   color: var(--action-ink);
   font-size: 0.85rem;
