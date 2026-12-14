@@ -23,25 +23,36 @@ const content = computed(() => {
   }
   return ''
 })
+const formattedTime = computed(() => {
+  const iso = confirmedAt ?? snapshot.updatedAt
+  return iso ? new Date(iso).toLocaleString(language.value) : ''
+})
 </script>
 
 <template>
-  <div class="summary" :class="{ conclusion: confirmedAt }">
+  <div class="summary" :class="{ conclusion: confirmedAt, 'is-other': other }">
     <div v-if="confirmedAt" class="byline">
       <strong>{{ t.conclusion }}</strong>
-      <time :datetime="confirmedAt">{{ new Date(confirmedAt).toLocaleString(language) }}</time>
+      <time :datetime="confirmedAt">{{ formattedTime }}</time>
     </div>
     <div v-else class="byline">
       <strong>{{ other ? snapshot.updatedBy : t.myAnswer }}</strong>
-      <span v-if="legacy">{{ t.legacy }}</span>
-      <span :class="{ flagged: snapshot.status === 'discussing' }">{{ t[snapshot.status] }}</span>
+      <span v-if="legacy" class="tag">{{ t.legacy }}</span>
+      <span class="tag" :class="{ flagged: snapshot.status === 'discussing' }">{{
+        t[snapshot.status]
+      }}</span>
+      <time v-if="other && snapshot.updatedAt" class="reply-time" :datetime="snapshot.updatedAt">{{
+        formattedTime
+      }}</time>
     </div>
-    <p v-if="content">{{ content }}</p>
-    <p v-if="snapshot.answer?.note" class="note-line">{{ t.note }}: {{ snapshot.answer.note }}</p>
+    <p v-if="content" class="answer-text">{{ content }}</p>
+    <p v-if="snapshot.answer?.note" class="note-line">
+      <span class="note-label">{{ t.note }}</span>
+      <span>{{ snapshot.answer.note }}</span>
+    </p>
     <small v-if="confirmedAt">{{ t.basedOn }} {{ snapshot.updatedBy }}</small>
-    <small v-else-if="snapshot.updatedAt"
-      >{{ t.lastEdit }} <template v-if="!other">{{ snapshot.updatedBy }} · </template>
-      {{ new Date(snapshot.updatedAt).toLocaleString(language) }}</small
+    <small v-else-if="!other && snapshot.updatedAt"
+      >{{ t.lastEdit }} {{ snapshot.updatedBy }} · {{ formattedTime }}</small
     >
   </div>
 </template>
@@ -50,6 +61,9 @@ const content = computed(() => {
 .summary {
   padding-block: 0.9rem;
   color: var(--body);
+}
+.is-other {
+  padding-block: 0.78rem;
 }
 .conclusion {
   background: var(--accent-wash);
@@ -64,34 +78,65 @@ const content = computed(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.3rem 0.85rem;
+  gap: 0.25rem 0.65rem;
   color: var(--muted);
   font-family: var(--font-detail);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   letter-spacing: 0.04em;
+}
+.tag {
+  font-size: 0.7rem;
 }
 .flagged {
   color: var(--discuss);
 }
+.reply-time {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: var(--muted);
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
 strong {
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 500;
   letter-spacing: 0;
   color: var(--ink);
 }
-p {
+.answer-text {
   white-space: pre-wrap;
-  margin-block: 0.45rem;
-  font-size: 0.93rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.92rem;
   color: var(--ink);
   line-height: 1.65;
 }
-.note-line {
-  color: var(--body);
+.is-other .answer-text {
   font-size: 0.875rem;
+  color: var(--body);
+}
+.note-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  white-space: pre-wrap;
+  margin: 0.45rem 0 0;
+  padding-left: 0.65rem;
+  border-left: 2px solid var(--control-line);
+  color: var(--body);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+.note-label {
+  flex: none;
+  font-family: var(--font-detail);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
 }
 small {
+  display: block;
+  margin-top: 0.4rem;
   font-family: var(--font-detail);
   font-size: 0.72rem;
   color: var(--muted);

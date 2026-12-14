@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
+import { ChevronRight } from '@lucide/vue'
 import {
   inputLimits,
   type Answer,
@@ -12,6 +13,7 @@ import { createRevealHooks } from '../motion.ts'
 import AnswerSummary from '../shared/AnswerSummary.vue'
 import SaveStatus from '../shared/SaveStatus.vue'
 import type { AnswerSync } from '../shared/answer-sync.ts'
+import { computeChoiceStats } from './choice-stats.ts'
 import ChoiceInput from './ChoiceInput.vue'
 import MarkdownText from './MarkdownText.vue'
 
@@ -44,6 +46,9 @@ const text = computed({
     answer.value = { text, note: answer.value.note }
   },
 })
+const choiceStats = computed(() =>
+  question.type === 'text' ? undefined : computeChoiceStats(otherAnswers, sync?.accepted),
+)
 function flushOnExit(event: FocusEvent) {
   if (
     event.relatedTarget instanceof Node &&
@@ -92,7 +97,7 @@ function flushOnExit(event: FocusEvent) {
           :maxlength="inputLimits.answer"
           :aria-labelledby="`prompt-${number}`"
         />
-        <ChoiceInput v-else v-model="answer" :question="question" />
+        <ChoiceInput v-else v-model="answer" :question="question" :stats="choiceStats" />
       </fieldset>
       <div v-if="!locked" class="actions">
         <button
@@ -144,7 +149,11 @@ function flushOnExit(event: FocusEvent) {
       <SaveStatus v-if="sync" :sync="sync" />
     </template>
     <details v-if="otherAnswers.length" open class="replies">
-      <summary>{{ t.otherAnswers }} ({{ otherAnswers.length }})</summary>
+      <summary>
+        <ChevronRight :size="13" class="replies-chevron" />
+        <span>{{ t.otherAnswers }}</span>
+        <span class="replies-count">{{ otherAnswers.length }}</span>
+      </summary>
       <ul>
         <li v-for="(reply, index) in otherAnswers" :key="index">
           <AnswerSummary
@@ -169,13 +178,13 @@ article + article {
   border-top: 1px solid var(--line);
 }
 .question-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
   gap: 0.4rem 1.25rem;
 }
 h3 {
+  min-width: 0;
   font-size: 1.08rem;
   font-weight: 500;
   color: var(--ink);
@@ -183,8 +192,9 @@ h3 {
   align-items: baseline;
   gap: 0.75rem;
 }
-h3 span {
+h3 > span:first-child {
   flex: none;
+  min-width: 1.45rem;
   white-space: nowrap;
   font-family: var(--font-detail);
   color: var(--accent);
@@ -194,9 +204,11 @@ h3 span {
   font-variant-numeric: tabular-nums;
 }
 .meta {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-family: var(--font-detail);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
@@ -228,24 +240,43 @@ h3 span {
   text-underline-offset: 4px;
 }
 .replies {
-  margin-top: 1.25rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
+  margin-top: 1.4rem;
 }
 summary {
+  list-style: none;
   cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 500;
-  padding-block: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-detail);
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  padding-block: 0.35rem;
   color: var(--muted);
+}
+summary::-webkit-details-marker {
+  display: none;
 }
 summary:hover {
   color: var(--ink);
 }
+.replies-chevron {
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.replies[open] .replies-chevron {
+  transform: rotate(90deg);
+}
+.replies-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
 ul {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: 0.45rem 0 0;
+  padding: 0 1rem;
+  background: var(--reply-bg);
+  border: 1px solid var(--line);
 }
 li + li {
   border-top: 1px solid var(--line);
@@ -292,9 +323,22 @@ article > textarea {
     margin-top: 2rem;
     padding-top: 2rem;
   }
+  .question-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+  .meta {
+    padding-left: 1.95rem;
+  }
   h3 {
     font-size: 1.02rem;
     gap: 0.55rem;
+  }
+  h3 > span:first-child {
+    min-width: 1.4rem;
+  }
+  ul {
+    padding: 0 0.85rem;
   }
   .actions {
     column-gap: 1rem;

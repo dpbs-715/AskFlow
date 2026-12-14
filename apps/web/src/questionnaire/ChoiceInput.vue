@@ -4,8 +4,12 @@ import { gsap } from 'gsap'
 import { t } from '../i18n/index.ts'
 import { createRevealHooks, pulseElement } from '../motion.ts'
 import { inputLimits, type Answer, type ChoiceQuestion } from '@askflow/contracts'
+import { optionBucket, type ChoiceBucket, type ChoiceStats } from './choice-stats.ts'
 
-const { question } = defineProps<{ question: ChoiceQuestion }>()
+const { question, stats } = defineProps<{
+  question: ChoiceQuestion
+  stats?: ChoiceStats
+}>()
 const answer = defineModel<Answer>({ required: true })
 const name = useId()
 const choicesRoot = useTemplateRef<HTMLElement>('choicesRoot')
@@ -16,6 +20,32 @@ const inputType = computed(() => (question.type === 'single' ? 'radio' : 'checkb
 const selected = computed(() =>
   'selectedOptionIds' in answer.value ? answer.value.selectedOptionIds : [],
 )
+const hasStats = computed(() => !!stats && stats.total > 0)
+
+function bucketFor(optionId: string): ChoiceBucket {
+  return optionBucket(stats, optionId)
+}
+
+function formatNames(bucket: ChoiceBucket): string {
+  const names = bucket.voters.map((voter) => voter.name)
+  if (names.length <= 2) return names.join(' · ')
+  return `${names[0]} · ${names[1]} +${names.length - 2}`
+}
+
+function formatCount(bucket: ChoiceBucket): string {
+  if (!stats || stats.total <= 1 || question.type !== 'single') return String(bucket.count)
+  return `${bucket.count} · ${Math.round(bucket.ratio * 100)}%`
+}
+
+function statTitle(bucket: ChoiceBucket): string {
+  const names = bucket.voters.map((voter) => voter.name).join(', ')
+  const pct = Math.round(bucket.ratio * 100)
+  return `${names} (${bucket.count} / ${stats?.total ?? bucket.count} · ${pct}%)`
+}
+
+function hasDiscussing(bucket: ChoiceBucket): boolean {
+  return bucket.voters.some((voter) => voter.discussing)
+}
 
 function settleChoice(event: Event) {
   const input = event.currentTarget
@@ -71,6 +101,12 @@ onUnmounted(() => {
 <template>
   <div ref="choicesRoot" class="choices">
     <label v-for="option in question.options" :key="option.id" class="choice">
+      <span
+        v-if="hasStats && bucketFor(option.id).count > 0"
+        class="choice-fill"
+        :style="{ '--ratio': bucketFor(option.id).ratio }"
+        aria-hidden="true"
+      />
       <input
         :type="inputType"
         :name="name"
@@ -78,25 +114,55 @@ onUnmounted(() => {
         :checked="selected.includes(option.id)"
         @change="select(option.id, $event)"
       />
-      <span class="choice-body">
-        <span class="choice-title">
-          {{ option.label }}
-          <span v-if="question.recommendation?.optionIds.includes(option.id)" class="recommended">{{
-            t.recommended
-          }}</span>
+      <span class="choice-main">
+        <span class="choice-body">
+          <span class="choice-title">
+            {{ option.label }}
+            <span
+              v-if="question.recommendation?.optionIds.includes(option.id)"
+              class="recommended"
+              >{{ t.recommended }}</span
+            >
+          </span>
+          <small v-if="option.description">{{ option.description }}</small>
         </span>
-        <small v-if="option.description">{{ option.description }}</small>
+        <span
+          v-if="hasStats && bucketFor(option.id).count > 0"
+          class="choice-stat"
+          :title="statTitle(bucketFor(option.id))"
+        >
+          <span v-if="hasDiscussing(bucketFor(option.id))" class="stat-dot" aria-hidden="true" />
+          <span class="stat-names">{{ formatNames(bucketFor(option.id)) }}</span>
+          <span class="stat-count">{{ formatCount(bucketFor(option.id)) }}</span>
+        </span>
       </span>
     </label>
     <template v-if="question.allowCustomAnswer">
       <label class="choice">
+        <span
+          v-if="hasStats && stats!.custom.count > 0"
+          class="choice-fill"
+          :style="{ '--ratio': stats!.custom.ratio }"
+          aria-hidden="true"
+        />
         <input
           :type="inputType"
           :name="name"
           :checked="'customAnswer' in answer"
           @change="toggleCustom($event)"
         />
-        <span class="choice-body">{{ t.other }}</span>
+        <span class="choice-main">
+          <span class="choice-body">{{ t.other }}</span>
+          <span
+            v-if="hasStats && stats!.custom.count > 0"
+            class="choice-stat"
+            :title="statTitle(stats!.custom)"
+          >
+            <span v-if="hasDiscussing(stats!.custom)" class="stat-dot" aria-hidden="true" />
+            <span class="stat-names">{{ formatNames(stats!.custom) }}</span>
+            <span class="stat-count">{{ formatCount(stats!.custom) }}</span>
+          </span>
+        </span>
       </label>
       <Transition
         :css="false"
@@ -126,6 +192,8 @@ onUnmounted(() => {
   gap: 0.55rem;
 }
 .choice {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: flex-start;
   gap: 0.85rem;
@@ -137,6 +205,23 @@ onUnmounted(() => {
   font-weight: 450;
   line-height: 1.5;
   color: var(--ink);
+}
+.choice-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--stat-bar);
+  transform-origin: left center;
+  transform: scaleX(var(--ratio, 0));
+  pointer-events: none;
+}
+.choice:has(input:checked) .choice-fill {
+  background: var(--stat-bar-checked);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choice-fill {
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 .choice:hover {
   border-color: var(--control-line);
@@ -160,6 +245,8 @@ onUnmounted(() => {
   background: var(--accent-wash);
 }
 .choice input {
+  position: relative;
+  z-index: 1;
   appearance: none;
   margin: 0.24rem 0 0;
   width: 1rem;
@@ -217,7 +304,18 @@ onUnmounted(() => {
   cursor: default;
   opacity: 0.55;
 }
+.choice-main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+}
 .choice-body {
+  flex: 1;
   min-width: 0;
 }
 .choice-title {
@@ -230,6 +328,42 @@ onUnmounted(() => {
   color: var(--muted);
   margin-top: 0.25rem;
   line-height: 1.55;
+}
+.choice-stat {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-detail);
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stat-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--discuss);
+  flex-shrink: 0;
+}
+.stat-names {
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  color: var(--body);
+  max-width: 9.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat-count {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
 }
 .recommended {
   display: inline-block;
@@ -258,6 +392,14 @@ onUnmounted(() => {
   .choice {
     padding: 0.8rem 0.85rem;
     gap: 0.7rem;
+  }
+  .choice-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+  .stat-names {
+    max-width: 13rem;
   }
   .recommended {
     margin: 0.2rem 0.25rem 0.1rem 0;

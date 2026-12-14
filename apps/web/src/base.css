@@ -38,6 +38,9 @@
   --focus-ring-alpha: 20%;
   --focus-wash-alpha: 4.5%;
   --selection-alpha: 18%;
+  --stat-bar-alpha: 5.5%;
+  --stat-bar-checked-alpha: 12%;
+  --reply-bg-alpha: 2.2%;
 
   /* Derived structural & surface tokens */
   --surface-hover: color-mix(in srgb, var(--ink) var(--hover-alpha), transparent);
@@ -71,6 +74,9 @@
   --pill-active-ink: var(--bg);
   --selection-bg: color-mix(in srgb, var(--accent) var(--selection-alpha), transparent);
   --selection-ink: var(--ink);
+  --stat-bar: color-mix(in srgb, var(--ink) var(--stat-bar-alpha), transparent);
+  --stat-bar-checked: color-mix(in srgb, var(--accent) var(--stat-bar-checked-alpha), transparent);
+  --reply-bg: color-mix(in srgb, var(--ink) var(--reply-bg-alpha), transparent);
 
   --header-height: 4rem;
   --sticky-offset: calc(var(--header-height) + 2rem);
@@ -132,6 +138,9 @@
   --focus-ring-alpha: 24%;
   --focus-wash-alpha: 7%;
   --selection-alpha: 28%;
+  --stat-bar-alpha: 7.5%;
+  --stat-bar-checked-alpha: 15%;
+  --reply-bg-alpha: 2.8%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -173,6 +182,9 @@
     --focus-ring-alpha: 24%;
     --focus-wash-alpha: 7%;
     --selection-alpha: 28%;
+    --stat-bar-alpha: 7.5%;
+    --stat-bar-checked-alpha: 15%;
+    --reply-bg-alpha: 2.8%;
   }
 }
 
