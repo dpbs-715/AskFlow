@@ -85,10 +85,10 @@ onMounted(() => {
   >
     <p v-if="flow.status === 'closed'" class="read-only">{{ t.closed }}</p>
     <p v-else-if="flow.participant" class="joined">
-      {{ t.nickname }}: <strong>{{ flow.participant.nickname }}</strong>
+      <span class="joined-label">{{ t.nickname }}</span>
+      <strong>{{ flow.participant.nickname }}</strong>
     </p>
-    <form v-else @submit.prevent="join">
-      <p>{{ t.joinHint }}</p>
+    <form v-else class="join-form" @submit.prevent="join">
       <div class="input-row">
         <input
           v-model="name"
@@ -114,7 +114,7 @@ onMounted(() => {
         <button type="submit" :disabled="!link.trim()">{{ t.open }}</button>
       </div>
     </form>
-    <p v-if="loading" role="status">{{ t.loading }}</p>
+    <p v-if="loading" class="loading" role="status">{{ t.loading }}</p>
     <p v-if="failure" role="alert">{{ t[failure] }}</p>
     <button v-if="failure && client && failure !== 'invalidLink'" type="button" @click="load">
       {{ t.retry }}
@@ -124,51 +124,88 @@ onMounted(() => {
 
 <style scoped>
 .entry-page {
-  max-width: 36rem;
-  padding-block: 12vh;
+  max-width: 34rem;
+  padding-block: 16vh 6rem;
 }
 h1 {
-  font-size: 1.6rem;
+  font-size: clamp(1.85rem, 3.2vw, 2.35rem);
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
 }
-form,
+.join-form,
 .joined,
 .read-only {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
 }
-form,
 .joined {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  font-size: 0.875rem;
   color: var(--body);
-  font-size: 0.94rem;
+}
+.joined-label {
+  font-family: var(--font-detail);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.joined strong {
+  font-weight: 500;
+  color: var(--ink);
 }
 .read-only {
-  color: var(--amber);
+  font-size: 0.875rem;
+  color: var(--discuss);
+}
+.loading {
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 .input-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
-  margin-top: 0.65rem;
 }
 input {
   min-width: 0;
-  flex: 1 1 10rem;
-  border: 1px solid var(--field-line);
-  font-size: 1rem;
-  border-radius: var(--radius-field);
-  padding: 0.6rem 0.8rem;
+  flex: 1 1 12rem;
+  border: 1px solid var(--control-line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.94rem;
+  padding: 0.62rem 0.85rem;
+}
+input:hover {
+  border-color: var(--field-line);
+}
+input::placeholder {
+  color: var(--muted);
 }
 button {
-  min-height: 2.75rem;
-  background: var(--blue);
-  color: var(--paper);
-  border-radius: var(--radius-field);
-  padding: 0.6rem 1rem;
+  min-height: 2.65rem;
+  background: var(--action-bg);
+  color: var(--action-ink);
+  border-radius: 0;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 button:hover:enabled {
-  background: var(--blue-dark);
+  background: var(--action-hover);
+}
+button:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 2px var(--focus-ring-offset),
+    0 0 0 4px var(--focus-border);
 }
 [role='alert'] {
   margin-block: 1rem;
+  font-size: 0.875rem;
   color: var(--error);
 }
 </style>

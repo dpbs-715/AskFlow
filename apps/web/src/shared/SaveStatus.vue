@@ -30,22 +30,24 @@ const { sync } = defineProps<{ sync: AnswerSync }>()
 
 <style scoped>
 .save-status {
-  font-size: 0.9rem;
-  color: var(--blue-dark);
-  margin-block: 0.5rem;
+  font-family: var(--font-detail);
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  margin-top: 0.55rem;
 }
 small {
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.72rem;
 }
 .warning {
-  color: var(--amber);
+  color: var(--discuss);
 }
 button {
-  min-height: 2.75rem;
-  color: var(--blue-dark);
+  min-height: 2.25rem;
+  color: var(--accent);
   margin-right: 1rem;
   text-decoration: underline;
-  text-underline-offset: 0.2rem;
+  text-underline-offset: 0.25rem;
 }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, ChevronDown, CircleCheck, Info, List, MessageCircle, Lock } from '@lucide/vue'
+import { Check, ChevronDown, Lock, MessageCircle } from '@lucide/vue'
 import { t } from '../i18n/index.ts'
 import type { Entry, Worksheet } from './worksheet.ts'
 
@@ -32,32 +32,28 @@ function questionLabel(entry: Entry) {
       :aria-expanded="expanded"
       @click="expanded = !expanded"
     >
-      <List :size="18" /> {{ t.sections }} <ChevronDown :size="16" />
-      <span>{{ answered }} / {{ entries.length }} {{ t.answeredCount }}</span>
+      <span class="toggle-title">{{ t.sections }}</span>
+      <ChevronDown :size="14" class="chevron" />
+      <span class="toggle-count">{{ answered }} / {{ entries.length }}</span>
     </button>
     <div id="index" :class="{ expanded }">
       <div class="progress" aria-live="polite">
         <div class="pair">
-          <strong>{{ shared ? t.myProgress : t.progress }}</strong>
-          <b>{{ answered }} / {{ entries.length }}</b>
+          <span class="ratio"
+            ><b>{{ answered }}</b> / {{ entries.length }}</span
+          >
+          <span v-if="flagged" class="flag-count">{{ flagged }} {{ t.discussing }}</span>
+          <span v-else-if="shared && confirmed" class="confirm-count"
+            >{{ confirmed }} {{ t.confirmed }}</span
+          >
         </div>
         <progress :max="entries.length" :value="answered" :aria-label="t.questionsAnswered" />
-        <p>
-          <CircleCheck :size="16" /> {{ t.answered }} <span>{{ answered }}</span>
-        </p>
-        <p v-if="shared">
-          <Lock :size="16" />{{ t.confirmed }} <span>{{ confirmed }}</span>
-        </p>
-        <p>
-          <MessageCircle :size="16" /> {{ t.discussing }} <span>{{ flagged }}</span>
-        </p>
       </div>
       <nav :aria-label="t.sections">
-        <strong>{{ t.sections }}</strong>
         <div v-for="(section, index) in sections" :key="section.id" class="group">
-          <a class="pair" :href="`#section-${index}`" @click="expanded = false">
-            {{ section.title }}
-            <span
+          <a class="pair section-link" :href="`#section-${index}`" @click="expanded = false">
+            <span>{{ section.title }}</span>
+            <span class="count"
               >{{ section.entries.filter((entry) => entry.counted).length }} /
               {{ section.entries.length }}</span
             >
@@ -73,14 +69,13 @@ function questionLabel(entry: Entry) {
               @click="expanded = false"
             >
               {{ String(entry.number).padStart(2, '0') }}
-              <Lock v-if="entry.confirmed" :size="13" />
-              <MessageCircle v-else-if="entry.flagged" :size="13" />
-              <Check v-else-if="entry.counted" :size="14" />
+              <Lock v-if="entry.confirmed" :size="11" />
+              <MessageCircle v-else-if="entry.flagged" :size="11" />
+              <Check v-else-if="entry.counted" :size="12" />
             </a>
           </div>
         </div>
       </nav>
-      <p class="notice"><Info :size="16" /> {{ shared ? t.sharedNotice : t.localNotice }}</p>
     </div>
   </aside>
 </template>
@@ -89,20 +84,15 @@ function questionLabel(entry: Entry) {
 aside {
   position: sticky;
   top: var(--sticky-offset);
-  max-height: calc(100dvh - var(--sticky-offset) - 1rem);
+  max-height: calc(100dvh - var(--sticky-offset) - 1.5rem);
   overflow: auto;
   font-variant-numeric: tabular-nums;
-  font-size: 0.9rem;
 }
 #index {
-  padding: 0.3rem 0.35rem;
+  padding: 3px 0.25rem 3px 3px;
 }
 .toggle {
   display: none;
-}
-strong {
-  font-size: 1rem;
-  letter-spacing: -0.015em;
 }
 .pair {
   display: flex;
@@ -110,148 +100,174 @@ strong {
   align-items: baseline;
   gap: 0.75rem;
 }
-.progress b {
-  color: var(--blue);
+.ratio {
+  font-family: var(--font-detail);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.ratio b {
+  font-weight: 500;
+  color: var(--accent);
+}
+.flag-count,
+.confirm-count {
+  font-family: var(--font-detail);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+.flag-count {
+  color: var(--discuss);
+}
+.confirm-count {
+  color: var(--muted);
 }
 progress {
   appearance: none;
   background: var(--line);
   display: block;
   width: 100%;
-  height: 0.45rem;
+  height: 2px;
   border: 0;
-  border-radius: 1rem;
-  overflow: hidden;
-  margin: 0.85rem 0 1.15rem;
+  margin: 0.7rem 0 1.75rem;
 }
 progress::-webkit-progress-bar {
   background: var(--line);
 }
 progress::-webkit-progress-value {
-  background: var(--blue);
-  border-radius: 1rem;
+  background: var(--accent);
 }
 progress::-moz-progress-bar {
-  background: var(--blue);
-}
-.progress p,
-.notice {
-  display: flex;
-  color: var(--body);
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.55rem;
-}
-.progress p span,
-.toggle span {
-  margin-left: auto;
-}
-.progress p:first-of-type svg {
-  color: var(--blue);
-}
-.progress p:last-of-type svg {
-  color: var(--amber);
-}
-nav {
-  padding-block: 1.5rem;
-  border-block: 1px solid var(--line);
-  margin-block: 1.5rem;
-}
-.group {
-  margin-top: 1.1rem;
+  background: var(--accent);
 }
 .group + .group {
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
 }
 a {
   text-decoration: none;
 }
-a.pair {
+.section-link {
   color: var(--body);
-  font-weight: 550;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
-a.pair:hover {
-  color: var(--blue);
+.section-link:hover {
+  color: var(--ink);
   text-decoration: underline;
+  text-underline-offset: 4px;
 }
-a.pair span {
-  font-size: 0.8rem;
+.count {
+  font-family: var(--font-detail);
+  font-size: 0.72rem;
   color: var(--muted);
   white-space: nowrap;
 }
 .numbers {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.65rem;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
 }
 .numbers a {
   display: inline-flex;
-  gap: 0.25rem;
+  gap: 0.22rem;
   align-items: center;
   justify-content: center;
-  width: 3.2rem;
-  min-height: 2.4rem;
-  font-size: 0.875rem;
-  font-weight: 550;
-  color: var(--body);
-  background: var(--paper);
+  min-width: 2.75rem;
+  height: 2.05rem;
+  padding: 0 0.4rem;
+  font-family: var(--font-detail);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: transparent;
   border: 1px solid var(--control-line);
-  border-radius: 0.45rem;
 }
 .numbers a.answered {
-  background: var(--blue-wash);
-  border-color: #b1c2f0;
-  color: var(--blue-dark);
+  background: var(--accent-wash);
+  border-color: var(--accent-line);
+  color: var(--accent);
 }
 .numbers a.discussing {
-  background: var(--amber-wash);
-  border-color: #e6c691;
-  color: var(--amber);
+  background: var(--discuss-wash);
+  border-color: var(--discuss-line);
+  color: var(--discuss);
 }
 .numbers a:hover {
-  border-color: currentColor;
+  color: var(--ink);
+  border-color: var(--field-line);
 }
-.notice {
-  align-items: start;
-  font-size: 0.85rem;
-  color: var(--muted);
+.numbers a.answered:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
-.notice svg {
-  margin-top: 0.18rem;
+.numbers a.discussing:hover {
+  color: var(--discuss);
+  border-color: var(--discuss);
+}
+.numbers a:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid transparent;
+  color: var(--ink);
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.numbers a.answered:focus-visible {
+  color: var(--accent);
+}
+.numbers a.discussing:focus-visible {
+  color: var(--discuss);
 }
 @media (max-width: 54rem) {
   aside {
     top: var(--header-height);
     z-index: 2;
-    background: var(--canvas);
+    background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
   .toggle {
     display: flex;
-    min-height: 3.25rem;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 3rem;
     width: 100%;
-    padding-inline: 0.35rem;
+    color: var(--body);
+  }
+  .toggle-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .chevron {
+    color: var(--muted);
+    transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .toggle:focus-visible {
-    outline-offset: -3px;
+    outline: 2px solid transparent;
+    box-shadow: inset 0 0 0 2px var(--focus-border);
   }
-  .toggle span {
-    color: var(--blue);
-    font-size: 0.8rem;
+  .toggle-count {
+    margin-left: auto;
+    font-family: var(--font-detail);
+    font-size: 0.76rem;
+    color: var(--accent);
   }
-  .toggle[aria-expanded='true'] svg:last-of-type {
+  .toggle[aria-expanded='true'] .chevron {
     transform: rotate(180deg);
   }
   #index {
     display: none;
-    padding-block: 0.75rem 1.25rem;
+    padding: 0.75rem 3px 1.4rem;
   }
   #index.expanded {
     display: block;
   }
   .numbers a {
-    min-height: 2.75rem;
+    min-height: 2.5rem;
+    min-width: 3rem;
   }
 }
 </style>

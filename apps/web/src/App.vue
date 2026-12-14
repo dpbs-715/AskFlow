@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, useTemplateRef, watchEffect } from 'vue'
-import { AlertCircle, Eye, FolderOpen, X } from '@lucide/vue'
+import { AlertCircle, Moon, Sun, X } from '@lucide/vue'
 import { DefinitionError, parseDefinition, type FlowDefinition } from '@askflow/contracts'
-import { alternate, alternateName, language, t } from './i18n/index.ts'
+import { language, t } from './i18n/index.ts'
+import { theme, toggleTheme } from './theme.ts'
 import Questionnaire from './questionnaire/Questionnaire.vue'
 import SharedReview from './shared/SharedReview.vue'
 
-const props = defineProps<{ initialFlow?: FlowDefinition; isExample: boolean }>()
+const props = defineProps<{ initialFlow?: FlowDefinition }>()
 const filePicker = useTemplateRef<HTMLInputElement>('filePicker')
 const flow = shallowRef(props.initialFlow)
 const revision = ref(0)
@@ -52,59 +53,90 @@ async function openFile() {
   <header class="top-bar">
     <div class="container toolbar">
       <span class="brand">
-        <img src="./mark.svg" width="32" height="32" alt="" />
+        <svg class="brand-mark" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
+          <rect width="32" height="32" rx="4" fill="var(--accent)" />
+          <path
+            d="M6.5 10H12L16.5 16"
+            fill="none"
+            stroke="var(--accent-ink)"
+            stroke-width="2.5"
+            stroke-opacity="0.46"
+          />
+          <path
+            d="M6.5 22H12L16.5 16H21.5"
+            fill="none"
+            stroke="var(--accent-ink)"
+            stroke-width="2.5"
+          />
+          <rect x="20.5" y="13.5" width="5" height="5" fill="var(--accent-ink)" />
+        </svg>
         AskFlow
       </span>
-      <span v-if="flow" class="mode"
-        ><Eye :size="16" /> {{ t.local }} <small>{{ t.notSaved }}</small></span
-      >
-      <span v-else class="mode">{{ t.shared }}</span>
-      <button
-        class="language"
-        type="button"
-        :title="t.switchLanguage"
-        :lang="alternate"
-        @click="language = alternate"
-      >
-        {{ alternateName }}
-      </button>
-      <input
-        v-if="flow"
-        ref="filePicker"
-        type="file"
-        accept=".json,application/json"
-        hidden
-        @change="openFile"
-      />
-      <button
-        v-if="flow"
-        class="open-file"
-        type="button"
-        :disabled="reading"
-        :aria-busy="reading"
-        @click="filePicker?.click()"
-      >
-        <FolderOpen :size="17" /> {{ reading ? t.opening : t.openFile }}
-      </button>
+      <div class="controls">
+        <input
+          v-if="flow"
+          ref="filePicker"
+          type="file"
+          accept=".json,application/json"
+          hidden
+          @change="openFile"
+        />
+        <button
+          v-if="flow"
+          class="open-file"
+          type="button"
+          :disabled="reading"
+          :aria-busy="reading"
+          @click="filePicker?.click()"
+        >
+          {{ reading ? t.opening : t.openFile }}
+        </button>
+        <button
+          class="theme-toggle"
+          type="button"
+          :aria-label="theme === 'dark' ? t.themeLight : t.themeDark"
+          :title="theme === 'dark' ? t.themeLight : t.themeDark"
+          @click="toggleTheme"
+        >
+          <Sun v-if="theme === 'dark'" :size="15" />
+          <Moon v-else :size="15" />
+        </button>
+        <div class="lang-switch" role="group" :aria-label="t.switchLanguage">
+          <button
+            type="button"
+            :class="{ active: language === 'en' }"
+            aria-label="English"
+            :aria-pressed="language === 'en'"
+            lang="en"
+            @click="language = 'en'"
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            :class="{ active: language === 'zh-CN' }"
+            aria-label="中文"
+            :aria-pressed="language === 'zh-CN'"
+            lang="zh-CN"
+            @click="language = 'zh-CN'"
+          >
+            中
+          </button>
+        </div>
+      </div>
     </div>
     <div v-if="error" class="container file-error" role="alert">
-      <AlertCircle :size="19" />
+      <AlertCircle :size="16" />
       <div>
         <strong>{{ t.fileError }}</strong>
         <p>{{ fileError }}</p>
       </div>
       <button type="button" :aria-label="t.dismiss" @click="error = undefined">
-        <X :size="18" />
+        <X :size="16" />
       </button>
     </div>
   </header>
-  <Questionnaire
-    v-if="flow"
-    :key="revision"
-    :flow="flow"
-    :is-example="isExample && revision === 0"
-    @edit="dirty = true"
-  />
+  <Questionnaire v-if="flow" :key="revision" :flow="flow" @edit="dirty = true" />
   <SharedReview v-else />
 </template>
 
@@ -113,138 +145,157 @@ async function openFile() {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--paper);
+  background: var(--bar-bg);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
 .toolbar,
-.brand,
-.mode,
+.controls,
 .file-error {
   display: flex;
   align-items: center;
 }
 .toolbar {
   min-height: var(--header-height);
-  gap: 1.25rem;
+  justify-content: space-between;
+  gap: 1rem;
 }
 .brand {
-  gap: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display);
   font-size: 1.35rem;
-  letter-spacing: -0.035em;
-  font-weight: 750;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--ink);
 }
-.mode small {
-  display: none;
-}
-.mode {
-  border-left: 1px solid var(--line);
-  padding-left: 1.25rem;
-  gap: 0.45rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.language {
-  margin-left: auto;
-  color: var(--blue-dark);
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-}
-.language:hover {
-  text-decoration: underline;
+.controls {
+  gap: 0.75rem;
 }
 .open-file {
-  min-height: 2.75rem;
-  padding: 0.6rem 0.95rem;
-  color: var(--paper);
-  background: var(--blue);
-  border-radius: var(--radius-field);
+  min-height: 2.15rem;
+  padding: 0 0.8rem;
+  font-family: var(--font-detail);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--body);
+  border: 1px solid var(--control-line);
 }
 .open-file:hover:enabled {
-  background: var(--blue-dark);
+  color: var(--ink);
+  border-color: var(--field-line);
+  background: var(--surface-hover);
+}
+.open-file:focus-visible {
+  outline: 2px solid transparent;
+  color: var(--ink);
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.theme-toggle {
+  width: 2.15rem;
+  height: 2.15rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+}
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--control-line);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid transparent;
+  color: var(--ink);
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem;
+  border: 1px solid var(--control-line);
+  border-radius: 9999px;
+  background: var(--pill-bg);
+}
+.lang-switch button {
+  min-width: 2rem;
+  height: 1.75rem;
+  padding: 0 0.6rem;
+  border-radius: 9999px;
+  font-family: var(--font-detail);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.lang-switch button:hover:not(.active) {
+  color: var(--ink);
+}
+.lang-switch button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid transparent;
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--focus-border),
+    0 0 0 2px var(--focus-ring);
+}
+.lang-switch button.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-ink);
+}
+.lang-switch button.active:focus-visible {
+  color: var(--pill-active-ink);
+  box-shadow:
+    0 0 0 2px var(--focus-ring-offset),
+    0 0 0 4px var(--focus-border);
 }
 .file-error {
   align-items: start;
   gap: 0.65rem;
   color: var(--error);
-  padding-block: 0.8rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--error-line);
 }
 .file-error p {
   max-height: 26vh;
   overflow-y: auto;
-  margin: 0.25rem 0 0;
+  margin: 0.2rem 0 0;
   white-space: pre-wrap;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
 }
 .file-error button {
   margin-left: auto;
+  min-width: 2rem;
+  min-height: 2rem;
 }
-@media (max-width: 54rem) {
-  .mode {
-    flex-direction: column;
-    align-items: flex-start;
-    line-height: 1.25;
-    gap: 0.1rem;
-  }
-  .mode svg {
-    display: none;
-  }
-  .mode small {
-    display: block;
-    font-size: 0.75rem;
-  }
+.file-error button:hover {
+  background: var(--error-wash);
 }
-@media (max-width: 38rem) {
-  .toolbar {
-    gap: 0.6rem;
-  }
+.file-error button:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px var(--focus-border);
+}
+@media (max-width: 32rem) {
   .brand {
-    font-size: 1.125rem;
-    gap: 0.25rem;
-  }
-  .brand img {
-    width: 1.6rem;
-  }
-  .mode {
-    padding-left: 0.6rem;
-    font-size: 0.775rem;
-  }
-  .open-file {
-    padding-inline: 0.7rem;
-    font-size: 0.8rem;
-  }
-}
-@media (max-width: 29rem) {
-  .toolbar {
+    font-size: 1.15rem;
     gap: 0.45rem;
   }
-  .mode:has(small) {
-    font-size: 0;
-    padding: 0;
-    border: 0;
+  .brand-mark {
+    width: 1.125rem;
+    height: 1.125rem;
   }
-  .mode small {
-    font-size: 0.72rem;
-  }
-  .language {
-    font-size: 0.8rem;
+  .controls {
+    gap: 0.45rem;
   }
   .open-file {
-    padding-inline: 0.5rem;
+    padding: 0 0.55rem;
+    font-size: 0.7rem;
   }
-  .open-file svg {
-    display: none;
-  }
-}
-@media (max-width: 22rem) {
-  .toolbar {
-    gap: 0.35rem;
-    white-space: nowrap;
-  }
-  .brand {
-    font-size: 1rem;
-  }
-  .brand img {
-    display: none;
+  .lang-switch button {
+    min-width: 1.8rem;
+    padding: 0 0.48rem;
   }
 }
 </style>

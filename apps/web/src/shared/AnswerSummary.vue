@@ -37,7 +37,7 @@ const content = computed(() => {
       <span :class="{ flagged: snapshot.status === 'discussing' }">{{ t[snapshot.status] }}</span>
     </div>
     <p v-if="content">{{ content }}</p>
-    <p v-if="snapshot.answer?.note">{{ t.note }}: {{ snapshot.answer.note }}</p>
+    <p v-if="snapshot.answer?.note" class="note-line">{{ t.note }}: {{ snapshot.answer.note }}</p>
     <small v-if="confirmedAt">{{ t.basedOn }} {{ snapshot.updatedBy }}</small>
     <small v-else-if="snapshot.updatedAt"
       >{{ t.lastEdit }} <template v-if="!other">{{ snapshot.updatedBy }} · </template>
@@ -48,38 +48,52 @@ const content = computed(() => {
 
 <style scoped>
 .summary {
-  padding-block: 0.85rem;
+  padding-block: 0.9rem;
   color: var(--body);
 }
 .conclusion {
-  background: var(--blue-wash);
-  border-radius: var(--radius-field);
-  margin-top: 1rem;
-  padding: 0.85rem 1rem;
+  background: var(--accent-wash);
+  border: 1px solid var(--accent-line);
+  margin-top: 1.1rem;
+  padding: 0.95rem 1.1rem;
 }
 .conclusion strong {
-  color: var(--blue-dark);
+  color: var(--accent);
 }
 .byline {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.3rem 0.8rem;
+  gap: 0.3rem 0.85rem;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-family: var(--font-detail);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
 }
 .flagged {
-  color: var(--amber);
+  color: var(--discuss);
 }
 strong {
-  font-size: 0.95rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--ink);
 }
 p {
   white-space: pre-wrap;
-  margin-block: 0.35rem;
+  margin-block: 0.45rem;
+  font-size: 0.93rem;
+  color: var(--ink);
+  line-height: 1.65;
+}
+.note-line {
+  color: var(--body);
+  font-size: 0.875rem;
 }
 small {
+  font-family: var(--font-detail);
+  font-size: 0.72rem;
   color: var(--muted);
 }
 </style>

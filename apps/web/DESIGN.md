@@ -1,66 +1,69 @@
 ---
 name: AskFlow
-colors:
-  ink: '#17233c'
-  body: '#384964'
-  muted: '#596a84'
-  paper: '#ffffff'
-  canvas: '#f3f6fb'
-  line: '#dce3ee'
-  control-line: '#c9d4e4'
-  field-line: '#aebdd4'
-  blue: '#3058cd'
-  blue-dark: '#2243a1'
-  blue-wash: '#eaf0ff'
-  amber: '#92500a'
-  amber-wash: '#fff3da'
-  recommendation: '#176455'
-  recommendation-wash: '#e0f5ed'
-  error: '#ac303c'
+themes:
+  light:
+    bg: '#f8f8f6'
+    surface: '#ffffff'
+    ink: '#14171c'
+    body: '#3b4048'
+    muted: '#616770'
+    accent: '#1f4e84'
+    accent-ink: '#f8f8f6'
+    accent-hover: '#173d68'
+    discuss: '#9e4614'
+    recommend: '#1e664b'
+    error: '#ad2a36'
+  dark:
+    bg: '#0c0e11'
+    surface: '#14171c'
+    ink: '#f0f2f5'
+    body: '#b8bec7'
+    muted: '#8b939f'
+    accent: '#7aa7e0'
+    accent-ink: '#0c0e11'
+    accent-hover: '#94baea'
+    discuss: '#e59a54'
+    recommend: '#76c2a1'
+    error: '#ec7e86'
 typography:
-  headline: { fontSize: '2rem', lineHeight: 1.3, letterSpacing: '-0.035em' }
-  title: { fontSize: '1.25rem', fontWeight: 650, lineHeight: 1.3 }
-  label: { fontSize: '0.875rem', fontWeight: 550 }
-rounded:
-  badge: '0.3rem'
-  index: '0.45rem'
-  field: '0.55rem'
-  sheet: '0.9rem'
-  progress: '1rem'
-components:
-  button-primary:
-    backgroundColor: '{colors.blue}'
-    textColor: '{colors.paper}'
-    rounded: '{rounded.field}'
-    padding: '0.6rem 0.95rem'
-  question:
-    backgroundColor: '{colors.paper}'
-    textColor: '{colors.ink}'
-    rounded: '{rounded.sheet}'
+  display: "'Bodoni Moda', 'Bodoni 72', Didot, 'Songti SC', 'Noto Serif CJK SC', serif"
+  body: "'DM Sans', 'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif"
+  detail: "'JetBrains Mono', 'SF Mono', Menlo, monospace"
 ---
 
 # AskFlow web interface
 
 ## Overview
 
-A review sheet for people who need to find their own questions, compare options, and distinguish an answer from a suggestion. The numbered index and the questions use the same order.
+A minimalist editorial review sheet combining typography-first hierarchy, crisp 1px hairlines instead of card chrome, generous spacing, and zero redundant descriptive boilerplate.
 
-## Colors
+## Themes & Color
 
-Use blue for actions and answered questions, amber for discussion, and green for recommendations. Pair state colors with a label or icon. A recommendation never gets a selection border unless the participant selects it.
+Supports both Light (alabaster paper `#f8f8f6` with archival Prussian ink `#1f4e84`) and Dark (obsidian slate `#0c0e11` with luminous slate-cobalt `#7aa7e0`). Defaults to the OS color scheme and persists manual toggles in `localStorage`.
+
+All structural lines, surface washes, focus rings, and text selections derive from core theme primitives via `color-mix()` in `apps/web/src/base.css` so no component hardcodes colors.
+
+- **Archival Ink / Slate-Cobalt (`--accent`)**: Progress, answered states, selected options, confirmed decisions, focus states, and compact primary form actions (`--action-bg`).
+- **Burnt Ochre / Terracotta (`--discuss`)**: Discussion flags, high-priority labels, and closed-review notices.
+- **Pine Sage (`--recommend`)**: Recommended option badge and rationale. A recommendation never gets a selection border unless selected.
+- **Archival Crimson / Muted Rose (`--error`)**: Load and validation errors.
+
+## Focus & Interaction
+
+Bordered inputs (`<input>`, `<textarea>`), option rows (`.choice`), ghost buttons, circular/pill controls, and index tiles use shape-following `box-shadow` focus rings (`--focus-border`, `--focus-ring`, `--focus-ring-offset`) with `outline: 2px solid transparent` preserved for high-contrast modes—avoiding double-box outlines on text fields. Keyboard focus on radio/checkbox controls promotes cleanly to the full option row via `:has(input:focus-visible)`.
+
+## Brand Mark
+
+`apps/web/src/mark.svg` depicts two option paths converging into a single square decision node. The header renders the same geometry inline bound to `--accent` and `--accent-ink` so it stays synchronized with manual theme toggles; the standalone favicon adapts via `prefers-color-scheme`.
 
 ## Typography
 
-Use the system sans-serif stack with tabular figures for counts and question numbers. Keep numbers on one line. The flow title and question titles step down to 1.625rem and 1.125rem on small screens.
+Three self-hosted Latin faces paired with native CJK fallbacks:
 
-## Layout
+- **Display (`Bodoni Moda` / `Songti SC`)**: Brand wordmark, flow title (`h1`), and section titles (`h2`) at regular 400 weight.
+- **Body (`DM Sans` / `PingFang SC`)**: Question titles (`h3`), option labels, descriptions, and form controls.
+- **Detail (`JetBrains Mono`)**: Tabular question numbers (`01`, `02`), progress ratios, metadata tags, timestamps, and the `EN / 中` pill switch.
 
-Keep sections in a continuous column. The desktop index stays visible beside the questions. At 54rem and below, collapse the index into a sticky disclosure. Wide comparison tables scroll inside their description, never across the whole page.
+## Layout & Restraint
 
-## Elevation & Depth
-
-Use a cool canvas, white writing surfaces, and thin borders instead of shadows.
-
-## Components
-
-Use native radios for one choice and checkboxes for multiple choices. Make the entire label clickable. Keep the note and discussion controls separate from the answer options. Render discussion in the index even when an answer is present. For a confirmed question, show the locked decision in a blue-tinted summary with the source name and confirmation time. Keep personal answers and other replies separate below it.
+Questions sit directly on the page background separated by 1px horizontal hairlines—no nested card boxes or drop shadows. The left sidebar stays minimal with a 2px progress hairline and sharp-cornered (`0px`) numbered index tiles; at `54rem` and below it collapses into a sticky disclosure bar. Omit self-evident descriptive copy while preserving all user-authored question content, comparison tables, accessibility labels, and status feedback.

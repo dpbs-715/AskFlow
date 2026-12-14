@@ -35,13 +35,18 @@ export async function startPreview(flow: FlowDefinition) {
   const files = new Map<string, { type: string; body: string | Uint8Array }>()
   for (const file of bundle.output) {
     const path = prefix + file.fileName
-    if (file.type === 'chunk') files.set(path, { type: 'text/javascript', body: file.code })
+    if (file.type === 'chunk')
+      files.set(path, { type: 'text/javascript; charset=utf-8', body: file.code })
     else if (file.fileName === 'index.html')
-      files.set(prefix, { type: 'text/html', body: file.source })
+      files.set(prefix, { type: 'text/html; charset=utf-8', body: file.source })
     else if (file.fileName.endsWith('.css'))
-      files.set(path, { type: 'text/css', body: file.source })
+      files.set(path, { type: 'text/css; charset=utf-8', body: file.source })
     else if (file.fileName.endsWith('.svg'))
-      files.set(path, { type: 'image/svg+xml', body: file.source })
+      files.set(path, { type: 'image/svg+xml; charset=utf-8', body: file.source })
+    else if (file.fileName.endsWith('.woff2'))
+      files.set(path, { type: 'font/woff2', body: file.source })
+    else if (file.fileName.endsWith('.woff'))
+      files.set(path, { type: 'font/woff', body: file.source })
   }
 
   const server = createServer((request, response) => {
@@ -52,7 +57,7 @@ export async function startPreview(flow: FlowDefinition) {
     }
     response
       .writeHead(200, {
-        'Content-Type': `${file.type}; charset=utf-8`,
+        'Content-Type': file.type,
         'Cache-Control': 'no-store',
         'Referrer-Policy': 'no-referrer',
         'X-Content-Type-Options': 'nosniff',

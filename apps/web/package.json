@@ -14,6 +14,9 @@
   "dependencies": {
     "@askflow/client": "workspace:*",
     "@askflow/contracts": "workspace:*",
+    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@lucide/vue": "^1.91.0",
     "markdown-it": "^15.0.3",
     "vue": "^3.5.47",

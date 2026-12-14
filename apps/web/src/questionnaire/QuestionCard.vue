@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, Flag, MessageCircle, NotebookPen } from '@lucide/vue'
 import {
   inputLimits,
   type Answer,
@@ -58,15 +57,16 @@ function flushOnExit(event: FocusEvent) {
     tabindex="-1"
     @focusout="flushOnExit"
   >
-    <h3 :id="`prompt-${number}`">
-      <span>{{ String(number).padStart(2, '0') }}</span> {{ question.title }}
-    </h3>
-    <div class="meta">
-      <span>{{ t[question.type] }}</span>
-      <span v-if="question.required">{{ t.required }}</span>
-      <span v-if="question.priority === 'high'"><Flag :size="13" /> {{ t.priority }}</span>
+    <div class="question-head">
+      <h3 :id="`prompt-${number}`">
+        <span>{{ String(number).padStart(2, '0') }}</span> {{ question.title }}
+      </h3>
+      <div v-if="question.required || question.priority === 'high'" class="meta">
+        <span v-if="question.required">{{ t.required }}</span>
+        <span v-if="question.priority === 'high'" class="priority">{{ t.priority }}</span>
+      </div>
     </div>
-    <MarkdownText v-if="question.description" :source="question.description" />
+    <MarkdownText v-if="question.description" class="description" :source="question.description" />
     <AnswerSummary
       v-if="confirmation"
       :snapshot="confirmation.source"
@@ -97,7 +97,7 @@ function flushOnExit(event: FocusEvent) {
           :aria-expanded="noteOpen"
           @click="noteOpen = !noteOpen"
         >
-          <NotebookPen :size="16" /> {{ noteOpen ? t.hideNote : note ? t.showNote : t.addNote }}
+          {{ noteOpen ? t.hideNote : note ? t.showNote : t.addNote }}
         </button>
         <button
           type="button"
@@ -105,12 +105,10 @@ function flushOnExit(event: FocusEvent) {
           :disabled="sync?.busy || (discussing && !hasAnswer)"
           @click="discussing = !discussing"
         >
-          <MessageCircle :size="16" /> {{ discussing ? t.resolve : t.discuss }}
+          {{ discussing ? t.resolve : t.discuss }}
         </button>
         <span v-if="discussing" class="status flagged" role="status">{{ t.discussing }}</span>
-        <span v-else-if="!sync && hasAnswer" class="status" role="status"
-          ><Check :size="16" /> {{ t.answered }}</span
-        >
+        <span v-else-if="!sync && hasAnswer" class="status" role="status">{{ t.answered }}</span>
       </div>
       <p v-if="discussing && !hasAnswer" class="hint">
         {{ t.resolveHint }}
@@ -143,17 +141,24 @@ function flushOnExit(event: FocusEvent) {
 
 <style scoped>
 article {
-  padding: 1.6rem 1.75rem 1rem;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  padding: 0;
 }
 article + article {
-  margin-top: 1.35rem;
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.question-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
 }
 h3 {
-  font-size: 1.25rem;
-  font-weight: 650;
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: var(--ink);
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
@@ -161,35 +166,28 @@ h3 {
 h3 span {
   flex: none;
   white-space: nowrap;
-  color: var(--blue);
-  font-weight: 650;
-  font-size: 1rem;
+  font-family: var(--font-detail);
+  color: var(--accent);
+  font-weight: 400;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
 }
 .meta {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.7rem;
-  margin: 0.55rem 0 1rem;
-  font-size: 0.8rem;
+  gap: 0.75rem;
+  font-family: var(--font-detail);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
 }
-.meta span {
-  display: inline-flex;
-  gap: 0.3rem;
-  align-items: center;
+.meta .priority {
+  color: var(--discuss);
 }
-.meta span + span::before {
-  content: '';
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--field-line);
-  margin-right: 0.4rem;
-}
-.meta svg {
-  color: var(--amber);
+.description {
+  margin-top: 0.8rem;
 }
 .response {
   margin: 1.15rem 0 0;
@@ -201,22 +199,28 @@ h3 span {
   cursor: default;
 }
 .edit-answer {
-  color: var(--blue);
+  margin-top: 0.25rem;
+  color: var(--accent);
+  font-size: 0.84rem;
+}
+.edit-answer:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .replies {
-  margin-top: 0.9rem;
-  padding-top: 0.55rem;
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--line);
 }
 summary {
   cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding-block: 0.6rem;
-  color: var(--body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding-block: 0.4rem;
+  color: var(--muted);
 }
 summary:hover {
-  color: var(--blue);
+  color: var(--ink);
 }
 ul {
   list-style: none;
@@ -230,58 +234,53 @@ li + li {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.2rem 1.3rem;
-  margin-top: 1.25rem;
-  border-top: 1px solid var(--line);
-  padding-top: 0.6rem;
-  color: var(--body);
+  gap: 0.25rem 1.35rem;
+  margin-top: 0.85rem;
 }
-button {
-  min-height: 2.5rem;
+.actions button {
+  min-height: 2.25rem;
+  font-size: 0.82rem;
+  font-weight: 450;
+  color: var(--muted);
 }
-button:hover:enabled {
-  color: var(--blue);
+.actions button:hover:enabled {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--blue);
   margin-left: auto;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-family: var(--font-detail);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
 }
+.actions button.flagged,
 .flagged,
 .hint {
-  color: var(--amber);
+  color: var(--discuss);
 }
 .hint {
-  font-size: 0.875rem;
+  font-size: 0.82rem;
   margin-top: 0.35rem;
 }
 article > textarea {
-  margin-block: 0.6rem;
+  margin-top: 0.75rem;
 }
 @media (max-width: 38rem) {
-  article {
-    padding: 1.15rem 1rem 0.8rem;
+  article + article {
+    margin-top: 2rem;
+    padding-top: 2rem;
   }
   h3 {
-    font-size: 1.125rem;
-    gap: 0.5rem;
-  }
-  .meta {
-    gap: 0.25rem 0.45rem;
-  }
-  .meta span + span::before {
-    margin-right: 0.15rem;
+    font-size: 1.02rem;
+    gap: 0.55rem;
   }
   .actions {
-    column-gap: 0.85rem;
+    column-gap: 1rem;
   }
   .actions button {
-    font-size: 0.82rem;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
   }
 }
 </style>

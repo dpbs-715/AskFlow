@@ -1,36 +1,159 @@
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --ink: #17233c;
-  --body: #384964;
-  --muted: #596a84;
-  --paper: #fff;
-  --canvas: #f3f6fb;
-  --line: #dce3ee;
-  --control-line: #c9d4e4;
-  --field-line: #aebdd4;
-  --blue: #3058cd;
-  --blue-dark: #2243a1;
-  --blue-wash: #eaf0ff;
-  --amber: #92500a;
-  --amber-wash: #fff3da;
-  --recommendation: #176455;
-  --recommendation-wash: #e0f5ed;
-  --error: #ac303c;
-  --radius-field: 0.55rem;
-  --radius-badge: 0.3rem;
-  --header-height: 4.25rem;
-  --sticky-offset: calc(var(--header-height) + 1.5rem);
+  --font-display:
+    'Bodoni Moda', 'Bodoni 72', Didot, 'Iowan Old Style', 'Songti SC', 'Noto Serif CJK SC',
+    'Source Han Serif SC', Georgia, serif;
+  --font-body:
+    'DM Sans', 'Avenir Next', Avenir, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI',
+    'Noto Sans CJK SC', sans-serif;
+  --font-detail: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', Menlo, monospace;
+
+  /* Light theme primitives (alabaster paper & archival ink) */
+  color-scheme: light;
+  --bg: #f8f8f6;
+  --surface: #ffffff;
+  --ink: #14171c;
+  --body: #3b4048;
+  --muted: #616770;
+  --accent: #1f4e84;
+  --accent-ink: #f8f8f6;
+  --accent-hover: #173d68;
+  --discuss: #9e4614;
+  --recommend: #1e664b;
+  --error: #ad2a36;
+
+  /* Theme-calibrated mix weights */
+  --line-alpha: 10%;
+  --control-line-alpha: 24%;
+  --field-line-alpha: 44%;
+  --hover-alpha: 3.5%;
+  --pill-alpha: 4.5%;
+  --wash-alpha: 7%;
+  --tint-line-alpha: 38%;
+  --recommend-line-alpha: 30%;
+  --focus-ring-alpha: 20%;
+  --focus-wash-alpha: 4.5%;
+  --selection-alpha: 18%;
+
+  /* Derived structural & surface tokens */
+  --surface-hover: color-mix(in srgb, var(--ink) var(--hover-alpha), transparent);
+  --bar-bg: color-mix(in srgb, var(--bg) 86%, transparent);
+  --line: color-mix(in srgb, var(--ink) var(--line-alpha), transparent);
+  --control-line: color-mix(in srgb, var(--ink) var(--control-line-alpha), transparent);
+  --field-line: color-mix(in srgb, var(--ink) var(--field-line-alpha), transparent);
+
+  /* Derived semantic tint & border tokens */
+  --accent-wash: color-mix(in srgb, var(--accent) var(--wash-alpha), transparent);
+  --accent-line: color-mix(in srgb, var(--accent) var(--tint-line-alpha), transparent);
+  --discuss-wash: color-mix(in srgb, var(--discuss) var(--wash-alpha), transparent);
+  --discuss-line: color-mix(in srgb, var(--discuss) var(--tint-line-alpha), transparent);
+  --recommend-wash: color-mix(in srgb, var(--recommend) var(--wash-alpha), transparent);
+  --recommend-line: color-mix(in srgb, var(--recommend) var(--recommend-line-alpha), transparent);
+  --error-wash: color-mix(in srgb, var(--error) var(--wash-alpha), transparent);
+  --error-line: color-mix(in srgb, var(--error) var(--tint-line-alpha), transparent);
+
+  /* Derived focus tokens */
+  --focus-border: var(--accent);
+  --focus-ring: color-mix(in srgb, var(--accent) var(--focus-ring-alpha), transparent);
+  --focus-ring-offset: var(--bg);
+  --focus-surface: color-mix(in srgb, var(--accent) var(--focus-wash-alpha), var(--surface));
+
+  /* Derived action, pill & selection tokens */
+  --action-bg: var(--accent);
+  --action-ink: var(--accent-ink);
+  --action-hover: var(--accent-hover);
+  --pill-bg: color-mix(in srgb, var(--ink) var(--pill-alpha), transparent);
+  --pill-active-bg: var(--ink);
+  --pill-active-ink: var(--bg);
+  --selection-bg: color-mix(in srgb, var(--accent) var(--selection-alpha), transparent);
+  --selection-ink: var(--ink);
+
+  --header-height: 4rem;
+  --sticky-offset: calc(var(--header-height) + 2rem);
+
+  font-family: var(--font-body);
+  font-feature-settings:
+    'kern' 1,
+    'liga' 1,
+    'calt' 1;
   color: var(--ink);
-  background: var(--canvas);
-  line-height: 1.55;
+  background: var(--bg);
+  line-height: 1.65;
+  letter-spacing: 0.005em;
   overflow-wrap: anywhere;
-  accent-color: var(--blue);
-  caret-color: var(--blue);
-  scrollbar-color: #b6c3dc transparent;
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+  scrollbar-color: var(--control-line) transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+:root[data-theme='dark'] {
+  /* Dark theme primitives (obsidian slate & luminous cobalt) */
+  color-scheme: dark;
+  --bg: #0c0e11;
+  --surface: #14171c;
+  --ink: #f0f2f5;
+  --body: #b8bec7;
+  --muted: #8b939f;
+  --accent: #7aa7e0;
+  --accent-ink: #0c0e11;
+  --accent-hover: #94baea;
+  --discuss: #e59a54;
+  --recommend: #76c2a1;
+  --error: #ec7e86;
+
+  --line-alpha: 11%;
+  --control-line-alpha: 22%;
+  --field-line-alpha: 38%;
+  --hover-alpha: 4.5%;
+  --pill-alpha: 5%;
+  --wash-alpha: 12%;
+  --tint-line-alpha: 42%;
+  --recommend-line-alpha: 34%;
+  --focus-ring-alpha: 26%;
+  --focus-wash-alpha: 8%;
+  --selection-alpha: 28%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0c0e11;
+    --surface: #14171c;
+    --ink: #f0f2f5;
+    --body: #b8bec7;
+    --muted: #8b939f;
+    --accent: #7aa7e0;
+    --accent-ink: #0c0e11;
+    --accent-hover: #94baea;
+    --discuss: #e59a54;
+    --recommend: #76c2a1;
+    --error: #ec7e86;
+
+    --line-alpha: 11%;
+    --control-line-alpha: 22%;
+    --field-line-alpha: 38%;
+    --hover-alpha: 4.5%;
+    --pill-alpha: 5%;
+    --wash-alpha: 12%;
+    --tint-line-alpha: 42%;
+    --recommend-line-alpha: 34%;
+    --focus-ring-alpha: 26%;
+    --focus-wash-alpha: 8%;
+    --selection-alpha: 28%;
+  }
+}
+
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
+}
+
 * {
   box-sizing: border-box;
 }
+
 body,
 h1,
 h2,
@@ -38,87 +161,134 @@ h3,
 p {
   margin: 0;
 }
+
 ::selection {
-  color: var(--blue-dark);
-  background: var(--blue-wash);
+  color: var(--selection-ink);
+  background: var(--selection-bg);
 }
+
 h1,
-h2,
-h3 {
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-feature-settings:
+    'kern' 1,
+    'liga' 1;
   text-wrap: pretty;
 }
+
+h3 {
+  font-family: var(--font-body);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
 button,
 input,
 textarea {
   font: inherit;
   color: inherit;
 }
+
 button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   border: none;
   background: transparent;
   padding: 0;
   font-size: 0.875rem;
-  font-weight: 550;
+  font-weight: 500;
   cursor: pointer;
 }
+
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.7;
+  opacity: 0.48;
 }
+
 a {
   color: inherit;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.25em;
 }
+
 svg {
   flex-shrink: 0;
 }
+
 :focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 3px;
+  outline: 2px solid var(--focus-border);
+  outline-offset: 2px;
 }
+
+:is(section, article)[tabindex='-1']:focus {
+  outline: none;
+}
+
 textarea {
   width: 100%;
-  min-height: 5.75rem;
+  min-height: 5.5rem;
   resize: vertical;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--field-line);
-  border-radius: var(--radius-field);
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--control-line);
+  border-radius: 0;
   display: block;
-  background: var(--paper);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.94rem;
+  line-height: 1.65;
 }
+
+textarea:hover {
+  border-color: var(--field-line);
+}
+
+textarea:focus,
+textarea:focus-visible,
+input:not([type='radio']):not([type='checkbox']):focus,
+input:not([type='radio']):not([type='checkbox']):focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
 textarea::placeholder {
   color: var(--muted);
 }
+
 .container {
-  width: min(68rem, 100% - 5rem);
+  width: min(64rem, 100% - 4.5rem);
   margin-inline: auto;
 }
+
 [id^='section-'],
 [id^='question-'] {
   scroll-margin-top: var(--sticky-offset);
 }
+
 @media (max-width: 54rem) {
   :root {
-    --header-height: 3.75rem;
-    --sticky-offset: calc(var(--header-height) + 4.35rem);
+    --header-height: 3.5rem;
+    --sticky-offset: calc(var(--header-height) + 3.75rem);
   }
   .container {
-    width: min(45rem, 100% - 2rem);
+    width: min(44rem, 100% - 2.25rem);
   }
 }
+
 @media (prefers-reduced-motion: no-preference) {
   button,
   a,
-  label {
+  label,
+  input,
+  textarea {
     transition:
-      background-color 0.15s,
-      border-color 0.15s,
-      color 0.15s;
+      background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
